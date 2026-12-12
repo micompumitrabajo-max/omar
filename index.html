@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2E59">
+<meta name="description" content="Control de stock y consumos para papelería, impresión, encuadernación y plastificación.">
+<title>Control de Consumos · Stock de materiales</title>
+<style>
+:root{--bg:#F3F7FC;--card:#fff;--ink:#102A43;--muted:#61758A;--line:#D8E4F0;--green:#1565C0;--green-dark:#0B2E59;--green-soft:#EAF3FF;--lime:#55B7FF;--amber:#A96C00;--amber-bg:#FFF5DA;--red:#C54444;--red-bg:#FFF0F0;--blue:#1976D2;--blue-bg:#EAF3FF;--radius:18px;--shadow:0 8px 30px rgba(16,42,67,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button{color:inherit}a{color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #89b846;outline-offset:3px}input,select,textarea{min-width:0;width:100%;border:1px solid #dce3d5;border-radius:10px;background:#fff;padding:11px 12px;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#719769;box-shadow:0 0 0 3px #224f3f0c}input[readonly]{background:#f3f5ee}textarea{resize:vertical;min-height:82px}input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}input[type=number]{font-variant-numeric:tabular-nums}h1,h2,h3,p{margin-top:0}h1{font-size:32px;font-weight:650;letter-spacing:-1.1px;line-height:1.2;margin-bottom:9px}h2{font-size:18px;letter-spacing:-.35px;margin-bottom:4px}h3{font-size:15px;margin-bottom:5px}p{margin-bottom:10px}small{font-size:12px}.muted,.subtle{color:var(--muted)}.small{font-size:12px}.upper{text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:700}.num{font-variant-numeric:tabular-nums}.icon{display:inline-block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 15px;min-height:43px;font-weight:600;font-size:13px;white-space:nowrap;text-decoration:none;transition:background .15s,transform .15s}.btn:hover{background:#f4f7ee}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.primary:hover{background:#183d30}.btn.lime{background:var(--lime);border-color:var(--lime);color:#203d28}.btn.ghost{background:transparent}.btn.sm{min-height:34px;padding:6px 10px;font-size:12px}.btn.danger{color:var(--red);border-color:#f0ccc4;background:#fff9f6}.icon-btn{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;background:#fff}.icon-btn:hover{background:var(--green-soft)}.text-btn{border:0;background:none;color:var(--green);font-weight:600;font-size:12px;padding:6px 0;display:inline-flex;gap:6px;align-items:center}.text-btn:hover{text-decoration:underline}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.spacer{flex:1}.stack{display:grid;gap:16px}.hidden,[hidden]{display:none!important}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}.badge{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:600;line-height:1.3;padding:6px 9px;border-radius:7px;white-space:nowrap}.badge.ok{background:#edf5e8;color:#3e7139}.badge.low{background:var(--amber-bg);color:var(--amber)}.badge.empty{background:var(--red-bg);color:var(--red)}.badge.pending,.badge.archived{background:#eff1ed;color:#727d71}.badge.out{background:#fff2e6;color:#af691e}.badge.in,.badge.initial{background:#ecf4e8;color:#426f3a}.badge.adjust{background:var(--blue-bg);color:var(--blue)}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:232px;background:var(--green-dark);color:#e7efe3;display:flex;flex-direction:column;padding:30px 18px 20px;z-index:30}.brand{display:flex;align-items:center;gap:10px;padding:0 9px}.brand-symbol{width:39px;height:44px;position:relative}.brand-symbol:before,.brand-symbol:after{content:"";position:absolute;border-radius:4px;width:23px;height:30px;border:1.8px solid var(--lime);transform:rotate(-12deg);top:7px;left:2px}.brand-symbol:after{background:var(--lime);transform:rotate(10deg);left:12px;top:2px}.brand-name{font-size:24px;letter-spacing:-.9px;font-weight:650;color:#fbfff5}.brand-name span{color:var(--lime)}.brand-sub{font-size:10px;color:#a8bdb0;letter-spacing:.7px;margin-top:1px}.nav-label{font-size:9px;letter-spacing:1.8px;color:#92aa9b;margin:38px 14px 13px}.nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin:3px 0;border:0;border-radius:10px;color:#c4d4c8;background:transparent;text-align:left;font-weight:500;font-size:13px}.nav-item:hover{background:#ffffff0a}.nav-item.active{background:var(--lime);color:#24432e;font-weight:650}.nav-item .nav-count{margin-left:auto;background:#ffffff16;padding:1px 6px;border-radius:5px;font-size:10px}.nav-item.active .nav-count{background:#24432e16}.sidebar-foot{margin-top:auto}.sidebar-tip{margin:25px 7px 19px;padding:16px 13px;background:#ffffff07;border:1px solid #ffffff12;border-radius:12px;font-size:11px;color:#b6cbbc}.sidebar-tip b{display:block;font-size:12px;color:#e7f1df;margin:6px 0}.sidebar-tip p{margin:0}.store-state{border-top:1px solid #ffffff12;padding:17px 12px 0;color:#b0c9b9;font-size:10px;display:flex;gap:7px;align-items:center}
+.workspace{margin-left:232px;min-height:100vh}.topbar{height:82px;border-bottom:1px solid var(--line);padding:0 36px;display:flex;align-items:center;justify-content:space-between;background:#f8f9f5;gap:12px}.business{display:flex;align-items:center;gap:11px;min-width:0}.business-icon{width:34px;height:34px;display:grid;place-items:center;background:#e9edde;border:1px solid #dee5d5;border-radius:10px}.business-text{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px}.top-label{color:#809077;font-size:9px;letter-spacing:1.4px}.date-label{color:#778272;font-size:12px;text-transform:capitalize}.avatar{height:33px;width:33px;display:grid;place-items:center;border-radius:50%;border:1px solid #dfe6d6;color:#637057;background:#eef2e6;font-size:11px;font-weight:650}.main{max-width:1580px;padding:32px 36px 28px;margin:0 auto}.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:25px}.page-head .eyebrow{color:#789064;letter-spacing:1.5px;text-transform:uppercase;font-size:10px;font-weight:700;margin-bottom:9px}.page-head p{color:var(--muted);font-size:13px;margin:0}.page-actions{padding-top:18px;display:flex;gap:9px;flex-wrap:wrap}.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panel-header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:22px 24px 18px}.panel-body{padding:22px 24px}.panel-subtitle{font-size:12px;color:var(--muted);margin:3px 0 0}.hero{position:relative;display:grid;grid-template-columns:1fr 245px;background:#e7edd8;border:1px solid #dce5c8;border-radius:var(--radius);padding:28px 30px;overflow:hidden;margin-bottom:24px}.hero h2{font-size:26px;letter-spacing:-.8px;margin:8px 0}.hero p{font-size:13px;color:#697657;max-width:510px;margin-bottom:17px}.hero .upper{color:#647d49}.paper-scene{height:155px;position:relative;align-self:center;isolation:isolate}.paper-scene .orbit{width:190px;height:190px;border:1px solid #c1cead;border-radius:50%;position:absolute;right:8px;top:-18px;opacity:.6}.sheet{width:106px;height:138px;border-radius:7px;position:absolute;left:72px;top:7px;background:#fafcf4;box-shadow:0 9px 18px #48623414;border:1px solid #cbd5b5;transform:rotate(13deg)}.sheet.back{background:#b7c992;left:100px;top:14px;transform:rotate(26deg)}.sheet.front{transform:rotate(-8deg);left:37px;top:3px;background:#fffef9;padding:14px}.sheet .swatch{width:100%;height:67px;border-radius:3px;background:#e0e8c7;position:relative;overflow:hidden;margin-bottom:11px}.swatch:before{content:"";width:48px;height:48px;background:#94ad73;transform:rotate(45deg);position:absolute;bottom:-26px;left:4px}.swatch:after{content:"";width:61px;height:61px;background:#537958;transform:rotate(45deg);position:absolute;bottom:-25px;right:-17px}.swatch .sun{position:absolute;right:12px;top:11px;width:14px;height:14px;border-radius:50%;background:#d3e875}.sheet-line{height:3px;border-radius:3px;background:#d5ddc8;margin:5px 0}.scene-tick{position:absolute;left:156px;top:107px;background:var(--green);color:var(--lime);width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:5px solid #e7edd8;box-sizing:content-box;transform:rotate(8deg)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}.stat{padding:21px 21px 18px;background:#fff;border:1px solid var(--line);border-radius:15px}.stat-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#6c796d}.stat-icon{width:33px;height:33px;border-radius:10px;background:var(--green-soft);display:grid;place-items:center;color:#658151}.stat.warn .stat-icon{background:var(--amber-bg);color:#a37c3d}.stat-value{font-size:33px;line-height:1.2;font-weight:600;letter-spacing:-1px;margin:14px 0 6px}.stat-foot{font-size:11px;color:#8b9484}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr);gap:22px;align-items:start}.inventory-list{padding:0 24px 8px}.inventory-list-row{display:flex;align-items:center;gap:13px;padding:17px 0;border-bottom:1px solid #edf0e9}.inventory-list-row:last-child{border-bottom:0}.material-icon{height:40px;width:36px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;color:#758b58;background:#f1f4e9}.material-icon.fotografico{background:#eef1e5;color:#839454}.material-icon.mate{background:#f4eedf;color:#a89a6c}.material-icon.oficina{background:#edf1f1;color:#779797}.material-icon.encuadernacion{background:#f0ebf5;color:#9182a5}.material-icon.plastificacion{background:#e8f1f7;color:#7196ad}.material-name{font-size:12px;font-weight:600;line-height:1.45}.material-info{min-width:0;flex:1}.material-info .muted{font-size:10px;margin-top:3px}.stock-small{text-align:right;font-size:16px;font-weight:600;white-space:nowrap}.stock-small small{display:block;color:#929987;font-size:10px;font-weight:400}.attention-header{background:#fbfaf4}.alert-list{padding:0 22px 16px}.alert-item{padding:16px 0;border-bottom:1px solid #ecefe6;display:flex;gap:10px;align-items:flex-start}.alert-item:last-child{border:0}.alert-point{width:8px;height:8px;background:#d6a961;border-radius:50%;margin-top:6px;flex-shrink:0}.alert-point.red{background:#d78770}.alert-item .material-info p{font-size:11px;color:#8c927f;margin:4px 0 8px}.empty-state{text-align:center;padding:37px 25px 43px;color:#7a8672}.empty-illustration{height:56px;width:56px;margin:0 auto 16px;background:#f0f4e8;color:#879e6e;display:grid;place-items:center;border-radius:17px}.empty-illustration .icon{width:25px;height:25px}.empty-state h3{color:#4c6547}.empty-state p{font-size:12px;max-width:350px;margin:6px auto 17px}.activity{margin-top:24px}.activity-row{display:flex;align-items:center;gap:12px;padding:13px 24px;border-top:1px solid #f0f2eb}.activity-date{font-size:10px;color:#8a9681;min-width:68px}.activity-row .badge{width:82px;justify-content:center}.delta{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;font-size:12px;color:#517942}.delta.negative{color:#ba8342}.delta.cancelled{text-decoration:line-through;color:#929b8b}.footer-note{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#8b9483;margin-top:27px}.footer-note .icon{width:13px;height:13px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;padding:19px 22px;border-bottom:1px solid var(--line);background:#fcfdf9}.search{position:relative;flex:1;min-width:190px}.search .icon{position:absolute;left:12px;top:12px;width:17px;height:17px;color:#91a184}.search input{padding-left:37px}.filters select{width:auto;max-width:235px;min-width:150px}.filter-month{width:160px!important}.filter-caption{font-size:10px;text-transform:uppercase;letter-spacing:1.1px;color:#8a9880;padding:12px 23px;background:#fcfdf9}.table-scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th{font-size:10px;font-weight:600;color:#87927e;text-transform:uppercase;letter-spacing:.7px;padding:14px 17px;background:#fafbf7;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:16px 17px;border-bottom:1px solid #edf0e7;vertical-align:middle}th:first-child,td:first-child{padding-left:23px}th:last-child,td:last-child{padding-right:23px}tbody tr:hover{background:#fdfefb}tbody tr:last-child td{border-bottom:0}td .subtle{font-size:10px;display:block;margin-top:3px}.inventory-table td:first-child{min-width:250px}.inventory-table .stock-cell{font-size:16px;font-weight:600;white-space:nowrap}.inventory-table .stock-cell small{font-size:10px;color:#8b9583;font-weight:400;display:block}.table-actions{display:flex;align-items:center;gap:6px;justify-content:flex-end;white-space:nowrap}.table-actions .icon{width:16px;height:16px}.table-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pagination{padding:15px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;gap:10px}.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.chip{border:1px solid #dfe6d6;background:#fff;padding:7px 12px;border-radius:9px;font-size:11px;color:#7b8870;display:inline-flex;align-items:center;gap:6px}.chip.selected{border-color:#718e59;color:#405d37;background:#f0f5e9}.notice{border:1px solid #dbe5ce;background:#eef4e4;padding:15px 19px;border-radius:12px;margin-bottom:20px;color:#61714f;display:flex;align-items:center;gap:12px;font-size:12px}.notice.warning{background:#fff6e8;border-color:#efddba;color:#946d31}.notice.error{background:var(--red-bg);border-color:#efd0c7;color:#a54b3d}.notice p{margin:0}.notice .icon{flex-shrink:0}.month-control{display:flex;gap:7px;align-items:center}.month-control input{max-width:174px}.report-summary{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:23px}.bar-row{display:grid;grid-template-columns:136px 1fr 33px;gap:10px;align-items:center;font-size:11px;margin:15px 0}.bar-track{height:8px;background:#edf1e4;border-radius:6px;overflow:hidden}.bar-fill{height:100%;background:#8ea767;border-radius:6px;min-width:3px}.big-total{font-size:37px;letter-spacing:-1px;font-weight:600;line-height:1.3}.report-metric{padding:10px 0;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);font-size:12px}.report-metric:first-of-type{margin-top:15px}.report-info{font-size:11px;background:#f6f8f0;color:#849075;border-radius:8px;padding:12px;margin-top:13px}.report-table th{font-size:9px;padding:13px 11px}.report-table td{padding:16px 11px}.report-table td:first-child{min-width:230px}.report-table .consumed{background:#faf9ef;color:#9f7e38;font-weight:700}.report-table .closing{font-weight:700;color:var(--green)}.cancelled-row{opacity:.62}.notes-cell{min-width:160px;max-width:250px;overflow-wrap:anywhere}.wide-cell{min-width:200px}.context-label{font-size:11px;color:#819174}.menu-btn{display:none}
+dialog{border:1px solid #e1e7d8;border-radius:20px;padding:0;width:min(570px,calc(100vw - 28px));max-height:calc(100dvh - 36px);box-shadow:0 28px 100px #172b2935;background:#fff;color:var(--ink)}dialog.wide{width:min(780px,calc(100vw - 28px))}dialog::backdrop{background:#1c352d73;backdrop-filter:blur(3px)}.dialog-head{padding:24px 26px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;align-items:flex-start;position:sticky;top:0;background:#fff;z-index:3}.dialog-head h2{font-size:22px}.dialog-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.dialog-body{padding:23px 26px}.dialog-foot{padding:17px 26px;display:flex;gap:9px;justify-content:flex-end;border-top:1px solid var(--line);background:#fbfcf8;position:sticky;bottom:0;z-index:3}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.full{grid-column:1/-1}.field>label,.field-label{display:block;font-size:12px;font-weight:600;margin-bottom:7px}.field small,.field-hint{display:block;color:#89927f;font-size:10px;line-height:1.5;margin-top:6px}.field-section{border-top:1px solid var(--line);padding-top:17px;margin-top:3px}.field-section h3{font-size:13px}.form-error{color:#a54036;background:#fff0ec;border:1px solid #f0d1c9;padding:12px 14px;border-radius:8px;font-size:12px;margin:0 0 16px}.preview-box{background:#f1f5e8;border:1px solid #dfe8d0;border-radius:12px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:73px}.preview-box.bad{background:#fff0eb;border-color:#efcbbb}.preview-box .label{font-size:10px;color:#82916b}.preview-box .value{font-size:20px;font-weight:650}.preview-box .arrow{color:#96a779}.mode-tabs{display:flex;gap:6px;border-radius:10px;background:#f0f3e9;padding:5px;margin-bottom:20px}.mode-tabs button{flex:1;border:0;background:transparent;color:#82916b;font-size:12px;padding:9px 7px;border-radius:7px}.mode-tabs button.active{background:#fff;box-shadow:0 2px 6px #2546200b;color:var(--green);font-weight:600}.checkbox-line{display:flex;align-items:flex-start;gap:9px;font-size:12px;cursor:pointer}.settings-section{margin-top:23px;padding-top:20px;border-top:1px solid var(--line)}.settings-section h3{margin-bottom:8px}.settings-section p{font-size:12px;color:var(--muted);margin-bottom:12px}.help-item{border:1px solid var(--line);border-radius:10px;margin:10px 0}.help-item summary{padding:12px 14px;font-size:12px;font-weight:600;cursor:pointer}.help-item p{padding:0 14px 12px;font-size:12px;color:var(--muted);margin:0}.bulk-table td{padding:12px 10px}.bulk-table input{min-width:75px;padding:8px}.bulk-table select{padding:8px;min-width:120px}.bulk-table .bulk-name{font-size:12px;min-width:205px}.import-info{background:#f3f6ee;border-radius:10px;padding:16px;margin:14px 0}.toasts{position:fixed;bottom:26px;right:28px;width:min(400px,calc(100vw - 36px));display:grid;gap:9px;z-index:100}.toast{background:#234d3c;color:#eff7e7;padding:15px 18px;border-radius:12px;box-shadow:0 9px 30px #12332424;font-size:12px;display:flex;gap:10px;align-items:flex-start;animation:appear .2s ease-out}.toast.error{background:#9b4938}.toast .icon{width:18px;height:18px}.toast button{background:transparent;border:0;padding:0;color:inherit;margin-left:auto}.print-only{display:none}noscript{display:block;padding:25px;background:#fff1e5;color:#963d26}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:1600px){.main{padding-top:40px}.hero{padding:34px}.panel-header{padding-top:25px}.stat{padding:25px}}
+@media(max-width:1180px){.sidebar{width:205px;padding-left:13px;padding-right:13px}.workspace{margin-left:205px}.main{padding:27px 24px}.topbar{padding:0 24px}.dashboard-grid{grid-template-columns:minmax(0,1.5fr) minmax(255px,1fr);gap:16px}.stats{gap:11px}.stat{padding:17px}.stat-top{font-size:11px}.stat-icon{width:28px;height:28px}.stat-icon .icon{width:16px;height:16px}.hero{grid-template-columns:1fr 200px}.page-head{flex-wrap:wrap}.page-actions{padding-top:0}.page-head p{font-size:12px}}
+@media(max-width:920px){.sidebar{width:190px}.workspace{margin-left:190px}.main{padding:25px 20px}.brand-name{font-size:21px}.brand{gap:4px}.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr 150px;padding:25px}.paper-scene{transform:scale(.76);transform-origin:center left}.hero h2{font-size:23px}.report-summary{grid-template-columns:1fr}.page-actions{width:100%}.topbar{padding:0 20px}.date-label{display:none}.business-text{max-width:225px}}
+@media(max-width:680px){.sidebar{transform:translateX(-100%);width:245px;transition:transform .2s}.sidebar.open{transform:translateX(0);box-shadow:10px 0 50px #132c2966}.workspace{margin-left:0}.topbar{height:66px;padding:0 18px}.menu-btn{display:inline-flex}.main{padding:25px 16px}.page-head{gap:16px;margin-bottom:20px}h1{font-size:28px}.hero{padding:22px;grid-template-columns:1fr 115px;gap:0}.hero h2{font-size:23px;max-width:190px}.hero p{font-size:12px}.hero .row{flex-wrap:wrap}.paper-scene{transform:scale(.64);transform-origin:center left;margin-left:-10px}.hero .btn{font-size:11px;padding:9px 11px;min-height:38px}.stat{padding:17px 15px}.stat-value{font-size:29px}.stats{gap:10px;margin-bottom:20px}.stat-top{font-size:11px}.stat-icon{display:none}.stat-foot{font-size:10px}.page-actions .btn{flex:1;padding:10px 12px}.panel-header{padding:20px 18px 15px}.panel-body{padding:20px 18px}.inventory-list{padding:0 18px 6px}.inventory-list-row{gap:10px;padding:15px 0}.inventory-list-row .badge{font-size:9px;padding:5px 7px}.material-name{font-size:11px}.material-icon{width:31px;height:35px}.stock-small{font-size:14px}.alert-list{padding:0 18px 10px}.filters{padding:15px;gap:10px}.search{flex-basis:100%}.filters select{min-width:120px;flex:1;max-width:none;font-size:12px}.filters input{font-size:12px}.filter-month{width:140px!important}.notice{align-items:flex-start;padding:14px;font-size:11px}.notice .row{flex-wrap:wrap}.notice .btn{font-size:11px}.activity-row{padding:13px 18px;gap:8px}.activity-row .badge{display:none}.activity-date{min-width:56px;font-size:9px}.activity-row .material-name{font-size:10px}.footer-note{font-size:9px;align-items:flex-start}.footer-note>span:last-child{display:none}.dialog-head{padding:21px 20px 17px}.dialog-body{padding:20px}.dialog-foot{padding:15px 20px}.form-grid{gap:14px}.mode-tabs button{font-size:11px}.bar-row{grid-template-columns:124px 1fr 25px}.chip{font-size:10px;padding:7px 9px}.toasts{bottom:16px;right:18px}.month-control input{max-width:154px}.report-table td,.report-table th{padding:12px}.business-text{max-width:185px}.business-icon{display:none}.topbar .avatar{display:none}}
+@media(max-width:390px){.hero{grid-template-columns:1fr}.paper-scene{display:none}.hero h2{max-width:none}.form-grid{grid-template-columns:1fr}.full{grid-column:1}.inventory-list-row .badge{display:none}.page-actions .btn{font-size:11px}}
+@media print{@page{size:A4 landscape;margin:12mm}body{background:white;color:#222;font-size:10px}.sidebar,.topbar,.page-actions,.filters,.chip-row,.pagination,.btn,.icon-btn,.text-btn,.footer-note,.notice,dialog,.toasts,.no-print{display:none!important}.workspace{margin:0}.main{padding:0;max-width:none}.page-head{margin:0 0 15px}.print-only{display:block;font-size:11px;margin-bottom:12px}.panel{box-shadow:none;border:1px solid #ddd;border-radius:0;overflow:visible}.table-scroll{overflow:visible}.report-summary{grid-template-columns:1fr 1fr;gap:15px}.report-table td,.report-table th{font-size:9px;padding:9px 7px}.report-table td:first-child{min-width:150px}.report-table th{letter-spacing:0}.panel-header{padding:14px}.panel-body{padding:14px}.report-info{background:white;border:1px solid #eee}.bar-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page-head h1{font-size:23px}.report-summary,.panel-header,tr{break-inside:avoid}thead{display:table-header-group}.panel{break-inside:auto}.report-table .consumed{background:#f4f4f4!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* PERSONALIZACIÓN AZUL · CONTROL DE CONSUMOS */
+h1,h2,h3,.eyebrow,.modal-title,.panel-title{text-transform:uppercase;}
+.btn.primary{background:#1565C0;border-color:#1565C0;color:#fff}.btn.primary:hover{background:#0D4F9C}
+.btn.lime{background:#55B7FF;border-color:#55B7FF;color:#06294A}
+.btn:hover{background:#EEF6FF}.icon-btn:hover{background:#EAF3FF}
+.nav-item.active{background:#55B7FF;color:#06294A}.nav-item:hover{background:#FFFFFF12}
+.sidebar{background:linear-gradient(180deg,#0B2E59 0%,#0E417A 100%)}
+.brand-symbol:before,.brand-symbol:after{border-color:#55B7FF}.brand-symbol:after{background:#55B7FF}.brand-name span{color:#55B7FF}
+.notice{border-color:#B9D8F5}.hero{background:linear-gradient(135deg,#F8FBFF 0%,#E6F2FF 100%)}
+.bulk-name strong{display:block;color:#102A43;font-size:13px}.bulk-detail{display:block;color:#61758A;font-size:11px;margin-top:3px;line-height:1.35}
+.bulk-new-material{margin:0 0 18px;padding:14px 16px;border:1px solid #B9D8F5;background:#F4F9FF;border-radius:12px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+@media(max-width:720px){.bulk-new-material{align-items:flex-start;flex-direction:column}.bulk-table{min-width:780px}}
+</style>
+</head>
+<body>
+<noscript>Activá JavaScript en el navegador para usar el control de stock.</noscript>
+<aside class="sidebar" id="sidebar" aria-label="Menú principal">
+  <div class="brand"><div class="brand-symbol" aria-hidden="true"></div><div><div class="brand-name">papel<span>.stock</span></div><div class="brand-sub">CADA MATERIAL CUENTA</div></div></div>
+  <div class="nav-label">MI ESPACIO DE TRABAJO</div>
+  <nav id="navigation"></nav>
+  <div class="sidebar-foot">
+    <div class="sidebar-tip"><span data-icon="leaf"></span><b>Un pequeño hábito,<br>un negocio más ordenado.</b><p>Registrá lo que usás al terminar cada trabajo.</p></div>
+    <button class="nav-item" data-action="settings"><span data-icon="settings"></span> Respaldo y ajustes</button>
+    <button class="nav-item" data-action="help"><span data-icon="help"></span> Guía de uso</button>
+    <div class="store-state" id="storeState"><span class="dot"></span> Guardado en este navegador</div>
+  </div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <div class="row"><button class="icon-btn menu-btn" data-action="menu" aria-label="Abrir menú"><span data-icon="menu"></span></button><div class="business"><div class="business-icon"><span data-icon="shop"></span></div><div><div class="top-label">CONTROL DE MATERIALES</div><div class="business-text" id="businessName">Mi negocio</div></div></div></div>
+    <div class="row"><span class="date-label" id="todayLabel"></span><button class="icon-btn" data-action="alerts" aria-label="Ver alertas de stock" title="Ver alertas de stock"><span data-icon="bell"></span></button><div class="avatar" id="businessInitials">MN</div></div>
+  </header>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script>
+const StockEngine = (() => {
+  'use strict';
+  const MAX = Number.MAX_SAFE_INTEGER;
+  const CATEGORIES = ['fotografico', 'mate', 'oficina', 'encuadernacion', 'plastificacion', 'otros'];
+  const PRODUCT_FIELDS = ['name', 'category', 'unit', 'packLabel', 'packSize', 'minStock'];
+  const fail = message => { throw new Error(message); };
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const integer = (n, label, min = 0) => {
+    if (!Number.isSafeInteger(n) || n < min || n > MAX) fail(`${label}: ingresá un número entero entre ${min} y ${MAX}.`);
+  };
+  const add = (a, b) => {
+    const value = a + b;
+    if (!Number.isSafeInteger(value)) fail('La cantidad supera el límite numérico seguro.');
+    return value;
+  };
+  const textValue = (s, label, max, required = false) => {
+    if (typeof s !== 'string' || s.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s) || (required && !s.trim()))
+      fail(`${label}: usá un texto ${required ? 'no vacío ' : ''}de hasta ${max} caracteres.`);
+  };
+  const record = (obj, allowed, required = allowed) => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj) || ![Object.prototype, null].includes(Object.getPrototypeOf(obj)))
+      fail('El archivo contiene una estructura no válida.');
+    const keys = Reflect.ownKeys(obj);
+    if (keys.some(key => typeof key !== 'string' || !allowed.includes(key) || !Object.hasOwn(Object.getOwnPropertyDescriptor(obj, key), 'value')) || required.some(key => !Object.hasOwn(obj, key)))
+      fail('Faltan campos obligatorios o hay campos no reconocidos.');
+  };
+  const monthDays = (year, month) => [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  const calendar = (value, allowFuture = false) => {
+    if (typeof value !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value)) fail('La fecha debe tener el formato AAAA-MM-DD.');
+    const [year, month, day] = value.split('-').map(Number);
+    if (month < 1 || month > 12 || day < 1 || day > monthDays(year, month)) fail('La fecha indicada no existe.');
+    if (!allowFuture && value > today()) fail('No se permiten movimientos con fecha futura.');
+  };
+  const iso = value => {
+    if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value)
+      fail('Hay una fecha de registro no válida.');
+  };
+  const key = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const identifier = value => {
+    if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(value)) fail('Hay un identificador no válido.');
+  };
+  const id = () => globalThis.crypto?.randomUUID?.() || `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 13)}-${Math.random().toString(36).slice(2, 10)}`;
+  const productFor = (state, productId) => state.products.find(p => p.id === productId) || fail('No se encontró el material.');
+  const latestAdjustment = (state, productId) => {
+    let latest = null;
+    state.movements.forEach((m, index) => {
+      if (m.productId === productId && m.type === 'adjust' && m.cancelledAt === null && (!latest || m.date >= latest.m.date)) latest = { m, index };
+    });
+    return latest;
+  };
+  const countConflict = () => fail('Hay un conteo físico posterior a este movimiento. Para corregir el stock, registrá un ajuste de hoy; si ese conteo fue erróneo, anulalo primero.');
+  const balance = (state, productId, uptoDate = null) => {
+    productFor(state, productId);
+    if (uptoDate !== null) calendar(uptoDate, true);
+    // Exact sum even when a backdated movement was appended after later entries.
+    let sum = 0n;
+    for (const m of state.movements) if (m.productId === productId && m.cancelledAt === null && (uptoDate === null || m.date <= uptoDate)) sum += BigInt(m.delta);
+    const result = Number(sum); integer(result, 'Saldo', -MAX); return result;
+  };
+  function validate(state) {
+    record(state, ['version', 'revision', 'updatedAt', 'settings', 'products', 'movements']);
+    if (state.version !== 1) fail('La versión de este archivo no es compatible.');
+    integer(state.revision, 'Revisión'); iso(state.updatedAt);
+    record(state.settings, ['businessName']); textValue(state.settings.businessName, 'Nombre del negocio', 80, true);
+    if (!Array.isArray(state.products) || state.products.length > 2000 || !Array.isArray(state.movements) || state.movements.length > 100000)
+      fail('El archivo excede los límites: 2.000 materiales y 100.000 movimientos.');
+    const ids = new Set(), names = new Set(), products = new Map(), histories = new Map();
+    const uniqueId = value => { identifier(value); if (ids.has(value)) fail('Hay identificadores repetidos.'); ids.add(value); };
+    state.products.forEach(p => {
+      record(p, ['id', ...PRODUCT_FIELDS, 'initialized', 'active']); uniqueId(p.id);
+      textValue(p.name, 'Nombre del material', 120, true);
+      if (names.has(key(p.name))) fail(`Ya existe un material llamado «${p.name}».`);
+      names.add(key(p.name));
+      if (!CATEGORIES.includes(p.category) || !['hojas', 'unidades'].includes(p.unit) || !['resma', 'paquete', 'caja'].includes(p.packLabel)) fail('La categoría, unidad o presentación no es válida.');
+      integer(p.packSize, 'Contenido del paquete', 1); integer(p.minStock, 'Stock mínimo');
+      if (typeof p.initialized !== 'boolean' || typeof p.active !== 'boolean') fail('El estado del material no es válido.');
+      products.set(p.id, p); histories.set(p.id, []);
+    });
+    state.movements.forEach((m, index) => {
+      record(m, ['id', 'productId', 'type', 'date', 'delta', 'note', 'createdAt', 'cancelledAt', 'cancelReason']);
+      uniqueId(m.id); identifier(m.productId);
+      if (!products.has(m.productId)) fail('Un movimiento pertenece a un material inexistente.');
+      if (!['initial', 'in', 'out', 'adjust'].includes(m.type)) fail('El tipo de movimiento no es válido.');
+      integer(m.delta, 'Cantidad del movimiento', -MAX); calendar(m.date); iso(m.createdAt);
+      textValue(m.note, 'Observación', 300); textValue(m.cancelReason, 'Motivo de anulación', 300);
+      if ((m.type === 'initial' && m.delta < 0) || (m.type === 'in' && m.delta <= 0) || (m.type === 'out' && m.delta >= 0) || (m.type === 'adjust' && m.delta === 0)) fail('La cantidad no coincide con el tipo de movimiento.');
+      if (m.cancelledAt !== null) {
+        iso(m.cancelledAt); textValue(m.cancelReason, 'Motivo de anulación', 300, true);
+        if (m.type === 'initial') fail('No se puede anular el stock inicial.');
+        if (m.cancelledAt < m.createdAt) fail('La anulación es anterior al registro.');
+      } else if (m.cancelReason !== '') fail('Un movimiento vigente tiene un motivo de anulación.');
+      histories.get(m.productId).push({ m, index });
+    });
+    for (const [productId, history] of histories) {
+      const p = products.get(productId), initials = history.filter(({ m }) => m.type === 'initial');
+      if (!p.initialized) { if (history.length) fail(`«${p.name}» tiene movimientos sin stock inicial.`); continue; }
+      if (initials.length !== 1) fail(`«${p.name}» debe tener un único stock inicial.`);
+      const initial = initials[0];
+      if (history.some(({ m, index }) => m.date < initial.m.date || (m.date === initial.m.date && index < initial.index))) fail(`Hay movimientos anteriores al stock inicial de «${p.name}».`);
+      history.sort((a, b) => a.m.date.localeCompare(b.m.date) || a.index - b.index);
+      let stock = 0;
+      for (const { m } of history) {
+        if (m.cancelledAt !== null) continue;
+        stock = add(stock, m.delta);
+        if (stock < 0) fail(`Stock insuficiente de «${p.name}» el ${m.date}. Revisá los movimientos de esa fecha.`);
+      }
+      if (!p.active && stock !== 0) fail(`Reactivá «${p.name}»: no se puede archivar un material con stock.`);
+    }
+    return true;
+  }
+  const newState = () => ({ version: 1, revision: 0, updatedAt: new Date().toISOString(), settings: { businessName: 'Mi negocio' }, products: [], movements: [] });
+  const mutate = (state, operation) => {
+    validate(state);
+    const next = JSON.parse(JSON.stringify(state));
+    operation(next); next.revision = add(state.revision, 1); next.updatedAt = new Date().toISOString();
+    validate(next); return next;
+  };
+  const movement = (productId, type, quantity, date, note = '') => {
+    textValue(note, 'Observación', 300); calendar(date);
+    return { id: id(), productId, type, date, delta: quantity, note: note.trim(), createdAt: new Date().toISOString(), cancelledAt: null, cancelReason: '' };
+  };
+  const init = (state, productId, quantity, date) => {
+    const p = productFor(state, productId);
+    if (p.initialized) fail('El material ya tiene stock inicial. Para corregirlo, usá un ajuste.');
+    if (!p.active) fail('Reactivá el material antes de cargar su stock inicial.');
+    integer(quantity, 'Stock inicial'); calendar(date);
+    p.initialized = true; state.movements.push(movement(productId, 'initial', quantity, date, 'Stock inicial'));
+  };
+  const createProduct = (state, fields, opening = null) => mutate(state, next => {
+    record(fields, PRODUCT_FIELDS); textValue(fields.name, 'Nombre del material', 120, true);
+    const p = { id: id(), ...fields, name: fields.name.replace(/\s+/g, ' ').trim(), initialized: false, active: true };
+    next.products.push(p);
+    if (opening !== null) { record(opening, ['quantity', 'date']); init(next, p.id, opening.quantity, opening.date); }
+  });
+  const updateProduct = (state, productId, patch) => mutate(state, next => {
+    record(patch, PRODUCT_FIELDS, []);
+    if (!Object.keys(patch).length) fail('No hay cambios para guardar.');
+    const p = productFor(next, productId);
+    if (p.initialized && Object.hasOwn(patch, 'unit') && patch.unit !== p.unit) fail('No se puede cambiar la unidad de un material con stock inicial.');
+    Object.assign(p, patch);
+    if (Object.hasOwn(patch, 'name')) { textValue(p.name, 'Nombre del material', 120, true); p.name = p.name.replace(/\s+/g, ' ').trim(); }
+  });
+  const initialize = (state, productId, quantity, date) => mutate(state, next => init(next, productId, quantity, date));
+  const transact = (state, entry) => mutate(state, next => {
+    record(entry, ['productId', 'type', 'quantity', 'date', 'note'], ['productId', 'type', 'quantity', 'date']);
+    const p = productFor(next, entry.productId);
+    if (!p.active) fail('Reactivá el material antes de registrar movimientos.');
+    if (!p.initialized) fail('Primero cargá el stock inicial de este material.');
+    if (!['in', 'out', 'adjust'].includes(entry.type)) fail('Elegí un ingreso, consumo o ajuste.');
+    integer(entry.quantity, entry.type === 'adjust' ? 'Stock físico contado' : 'Cantidad', entry.type === 'adjust' ? 0 : 1);
+    calendar(entry.date);
+    if (entry.type === 'adjust' && entry.date !== today()) fail('Los ajustes de stock físico deben registrarse con la fecha de hoy.');
+    const lastCount = latestAdjustment(next, p.id);
+    if (entry.type !== 'adjust' && lastCount && entry.date < lastCount.m.date) countConflict();
+    const delta = entry.type === 'adjust' ? entry.quantity - balance(next, p.id) : entry.type === 'out' ? -entry.quantity : entry.quantity;
+    if (delta === 0) fail('El stock físico coincide con el registrado; no hace falta un ajuste.');
+    next.movements.push(movement(p.id, entry.type, delta, entry.date, entry.note ?? ''));
+  });
+  const cancel = (state, movementId, reason) => mutate(state, next => {
+    const index = next.movements.findIndex(item => item.id === movementId), m = next.movements[index];
+    if (!m) fail('No se encontró el movimiento.');
+    if (m.type === 'initial') fail('El stock inicial no se puede anular. Para corregir el stock, registrá un ajuste.');
+    if (m.cancelledAt !== null) fail('El movimiento ya está anulado.');
+    const lastCount = latestAdjustment(next, m.productId);
+    if (lastCount && (m.date < lastCount.m.date || (m.date === lastCount.m.date && index < lastCount.index))) countConflict();
+    textValue(reason, 'Motivo de anulación', 300, true);
+    m.cancelledAt = new Date().toISOString(); m.cancelReason = reason.trim();
+  });
+  const archiveProduct = (state, productId, active = false) => mutate(state, next => {
+    if (typeof active !== 'boolean') fail('El estado del material no es válido.');
+    const p = productFor(next, productId);
+    if (!active && balance(next, productId) !== 0) fail('Solo podés archivar materiales sin stock disponible.');
+    p.active = active;
+  });
+  const status = (state, product) => {
+    if (!product.initialized) return 'pending';
+    const stock = balance(state, product.id);
+    return stock === 0 ? 'empty' : stock <= product.minStock ? 'low' : 'ok';
+  };
+  const monthSummary = (state, month) => {
+    if (typeof month !== 'string' || !/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail('Seleccioná un mes válido.');
+    const first = `${month}-01`, [year, n] = month.split('-').map(Number), last = `${month}-${monthDays(year, n)}`;
+    const rows = state.products.map(product => ({ product, opening: 0n, initial: 0n, entries: 0n, consumption: 0n, adjustments: 0n, closing: 0n }));
+    const map = new Map(rows.map(row => [row.product.id, row]));
+    for (const m of state.movements) {
+      if (m.cancelledAt !== null || m.date > last) continue;
+      const row = map.get(m.productId);
+      if (!row) fail('Hay un movimiento sin material.');
+      if (m.date < first) row.opening += BigInt(m.delta);
+      else {
+        const field = { initial: 'initial', in: 'entries', out: 'consumption', adjust: 'adjustments' }[m.type];
+        row[field] += BigInt(m.type === 'out' ? -m.delta : m.delta);
+      }
+      row.closing += BigInt(m.delta);
+    }
+    return rows.map(row => Object.fromEntries(Object.entries(row).map(([field, value]) => {
+      if (field === 'product') return [field, value];
+      const n = Number(value); integer(n, 'Total mensual', -MAX); return [field, n];
+    })));
+  };
+  const suggestCatalog = state => mutate(state, next => {
+    const catalog = [
+      ['Fotográfico brillante A4 · 135 g/m²', 'fotografico', 'hojas', 'paquete', 20, 10],
+      ['Fotográfico brillante A4 · 180 g/m²', 'fotografico', 'hojas', 'paquete', 20, 10],
+      ['Fotográfico brillante A4 · 200 g/m²', 'fotografico', 'hojas', 'paquete', 20, 10],
+      ['Fotográfico brillante A4 · 230 g/m²', 'fotografico', 'hojas', 'paquete', 20, 10],
+      ['Mate premium A4 · 120 g/m²', 'mate', 'hojas', 'paquete', 50, 15],
+      ['Mate premium A4 · 180 g/m²', 'mate', 'hojas', 'paquete', 50, 15],
+      ['Mate premium A4 · 230 g/m²', 'mate', 'hojas', 'paquete', 50, 15],
+      ['Papel A4 · 75 g/m²', 'oficina', 'hojas', 'resma', 500, 100],
+      ['Papel A4 · 80 g/m²', 'oficina', 'hojas', 'resma', 500, 100],
+      ['Anillo plástico · 12 mm', 'encuadernacion', 'unidades', 'paquete', 100, 20],
+      ['Anillo plástico · 20 mm', 'encuadernacion', 'unidades', 'paquete', 100, 20],
+      ['Anillo metálico · 8 mm', 'encuadernacion', 'unidades', 'caja', 100, 20],
+      ['Tapa plástica A4 · transparente', 'encuadernacion', 'unidades', 'paquete', 50, 10],
+      ['Tapa plástica A4 · negra', 'encuadernacion', 'unidades', 'paquete', 50, 10],
+      ['Pouch A4 · 125 micrones', 'plastificacion', 'unidades', 'caja', 100, 20],
+      ['Pouch A4 · 175 micrones', 'plastificacion', 'unidades', 'caja', 100, 20],
+      ['Pouch A5 · 125 micrones', 'plastificacion', 'unidades', 'caja', 100, 15],
+      ['Pouch tipo carnet · 65 × 95 mm', 'plastificacion', 'unidades', 'caja', 100, 20]
+    ];
+    const existing = new Set(next.products.map(p => key(p.name)));
+    for (const values of catalog) {
+      if (existing.has(key(values[0]))) continue;
+      const fields = Object.fromEntries(PRODUCT_FIELDS.map((field, i) => [field, values[i]]));
+      next.products.push({ id: id(), ...fields, initialized: false, active: true }); existing.add(key(values[0]));
+    }
+  });
+  return { today, newState, suggestCatalog, validate, createProduct, updateProduct, initialize, transact, cancel, archiveProduct, balance, status, monthSummary };
+})();
+
+(() => {
+'use strict';
+const E = StockEngine;
+const KEY = 'papelstock.inventory.v1';
+const BACKUP_KEY = 'papelstock.backup.v1';
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = value => new Intl.NumberFormat('es-AR').format(value);
+const norm = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const CAT = {fotografico:'Papel fotográfico',mate:'Papel mate',oficina:'Papel A4 / oficina',encuadernacion:'Encuadernación',plastificacion:'Plastificación',otros:'Otros materiales'};
+const TYPES = {initial:'Stock inicial',in:'Reposición',out:'Consumo',adjust:'Ajuste'};
+const STATUS = {pending:'Stock por cargar',empty:'Agotado',low:'Stock bajo',ok:'Disponible',archived:'Archivado'};
+const PATHS = {
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ layers:'<path d="m12 3 10 5-10 5L2 8 12 3Z"/><path d="m2 12 10 5 10-5M2 16l10 5 10-5"/>',
+ move:'<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4"/>',
+ chart:'<path d="M4 3v17h17M8 15v-4m5 4V6m5 9V9"/>',
+ settings:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2" fill="currentColor" stroke="none"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 8.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5m0 4h.01"/>',
+ shop:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 5 1 3 3 0 0 0 8 0 3 3 0 0 0 5-1M9 20v-6h6v6"/>',
+ bell:'<path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 8H3c0-1 3-1 3-8M10 21h4"/>',
+ leaf:'<path d="M20 4C8 1 2 9 6 15s17 5 14-11ZM4 20 16 8m-9 9 1-6m3 3 6-1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>',
+ down:'<path d="M12 4v14m-5-5 5 5 5-5"/>',
+ up:'<path d="M12 20V6m-5 5 5-5 5 5"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+ download:'<path d="M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5"/>',
+ upload:'<path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/>',
+ edit:'<path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14v6Z"/>',
+ alert:'<path d="m12 3 10 18H2L12 3ZM12 9v5m0 3h.01"/>',
+ paper:'<path d="M5 2h9l5 5v15H5V2Zm9 0v5h5M8 12h8m-8 4h6"/>',
+ photo:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="8" r="1.5"/><path d="m3 17 6-6 5 5 3-3 4 4"/>',
+ binding:'<rect x="6" y="3" width="14" height="18" rx="2"/><path d="M4 6h4M4 10h4M4 14h4M4 18h4M11 8h6m-6 4h6"/>',
+ pouch:'<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="7" width="12" height="10" rx="1"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ prev:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
+ print:'<path d="M7 8V3h10v5M7 17H3V9h18v8h-4M7 14h10v7H7v-7M17 11h.01"/>',
+ archive:'<path d="M4 8v13h16V8M3 3h18v5H3V3Zm6 10h6"/>',
+ shield:'<path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7l-9-4Z"/><path d="m8 12 3 3 5-6"/>'
+};
+const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name] || PATHS.paper}</svg>`;
+const decorate = () => $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); el.removeAttribute('data-icon'); });
+const catIcon = p => icon(p.category === 'fotografico' ? 'photo' : p.category === 'encuadernacion' ? 'binding' : p.category === 'plastificacion' ? 'pouch' : 'paper');
+const localDate = value => { const d=new Date(0);d.setFullYear(Number(value.slice(0,4)),Number(value.slice(5,7))-1,Number(value.slice(8,10)));d.setHours(12,0,0,0);return d; };
+const dateText = value => localDate(value).toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'});
+const monthText = value => localDate(value+'-01').toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+const signed = value => (value > 0 ? '+' : '') + num(value);
+const product = id => state.products.find(p => p.id === id);
+const packPlural = value => ({resma:'resmas',paquete:'paquetes',caja:'cajas'}[value] || value);
+const activeProducts = () => state.products.filter(p => p.active);
+const sortedProducts = list => [...list].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+const goodMonth = m => /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(m);
+const isActiveMove = m => m.cancelledAt === null;
+let state = E.newState(), rawSeen = null, persistent = true, damaged = null;
+let view = 'overview', month = E.today().slice(0,7), page = 1, pageSize = 30;
+let search = '', category = '', stockFilter = 'active', moveType = '', moveProduct = '';
+let reportCategory = '', importCandidate = null, restoreFocus = null;
+const modal = $('#modal');
+
+function boot() {
+  try {
+    rawSeen = localStorage.getItem(KEY);
+    if (rawSeen) {
+      try { const parsed = JSON.parse(rawSeen); E.validate(parsed); state = parsed; }
+      catch(err) { damaged = rawSeen; }
+    }
+    const probe = KEY+'.probe'; localStorage.setItem(probe,'1'); localStorage.removeItem(probe);
+  } catch(err) { persistent = false; }
+  render(); decorate();
+}
+function notify(message, error = false) {
+  const el = document.createElement('div'); el.className = 'toast'+(error?' error':'');
+  el.innerHTML = icon(error?'alert':'check')+`<span>${esc(message)}</span><button aria-label="Cerrar aviso">${icon('close')}</button>`;
+  el.querySelector('button').addEventListener('click',()=>el.remove()); $('#toasts').appendChild(el);
+  setTimeout(()=>el.remove(), error ? 14000 : 7000);
+}
+function commit(next) {
+  E.validate(next);
+  if (damaged) throw new Error('Hay datos guardados que no se pudieron leer. Abrí Respaldo y ajustes para recuperar un respaldo antes de registrar cambios.');
+  if (persistent) {
+    const current = localStorage.getItem(KEY);
+    if (current !== rawSeen) {
+      if (current) {
+        try { const fresh = JSON.parse(current); E.validate(fresh); state=fresh; rawSeen=current; render(); }
+        catch(err) { damaged=current; rawSeen=current; render(); }
+      }
+      throw new Error('Los datos cambiaron en otra pestaña. Cerrá este formulario y volvé a registrar el movimiento con el stock actualizado.');
+    }
+    const serialized = JSON.stringify(next);
+    try { localStorage.setItem(KEY,serialized); }
+    catch(err) { throw new Error('No se pudo guardar: el navegador bloqueó el almacenamiento o se quedó sin espacio. El cambio no se aplicó. Descargá un respaldo desde Ajustes.'); }
+    rawSeen = serialized;
+  }
+  state = next; render();
+}
+function saved(message) { notify(message+(persistent?'':' · Solo en esta sesión; descargá un respaldo.')); }
+function errorInForm(err) {
+  const slot = $('#formError',modal);
+  if (slot) { slot.textContent = err.message || String(err); slot.hidden=false; slot.scrollIntoView({block:'nearest'}); }
+  else notify(err.message || String(err),true);
+}
+function closeModal() { if(modal.open) modal.close(); importCandidate=null; if(restoreFocus?.isConnected) restoreFocus.focus(); else $('#main').focus({preventScroll:true}); }
+function openModal(title, subtitle, content, foot='', wide=false, formId=null) {
+  restoreFocus=document.activeElement;
+  if(modal.open) modal.close();
+  modal.classList.toggle('wide',wide);
+  const head=`<div class="dialog-head"><div><h2 id="modalTitle">${esc(title)}</h2><p>${esc(subtitle)}</p></div><button class="icon-btn" type="button" data-action="close" aria-label="Cerrar">${icon('close')}</button></div>`;
+  const body=`<div class="dialog-body"><div id="formError" class="form-error" role="alert" hidden></div>${content}</div>`;
+  const footer=foot?`<div class="dialog-foot">${foot}</div>`:'';
+  modal.innerHTML=head+(formId?`<form id="${formId}">${body}${footer}</form>`:body+footer);
+  modal.showModal();
+}
+const cancelBtn = () => '<button type="button" class="btn" data-action="close">Cancelar</button>';
+const categories = selected => Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${v}</option>`).join('');
+function badge(p) { const st = p.active ? E.status(state,p) : 'archived'; return `<span class="badge ${st}"><span class="dot"></span>${STATUS[st]}</span>`; }
+function stockMini(p) { return p.initialized ? `<div class="stock-small">${num(E.balance(state,p.id))}<small>${esc(p.unit)}</small></div>`:'<span class="subtle small">Sin cargar</span>'; }
+function pageHead(eyebrow,title,desc,actions) {
+ return `<div class="page-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="page-actions">${actions}</div></div>`;
+}
+function topActions() {
+ return `<button class="btn" data-action="new-product">${icon('plus')} AGREGAR NUEVO MATERIAL</button><button class="btn" data-action="transaction" data-mode="in">${icon('plus')} REPONER STOCK</button><button class="btn primary" data-action="transaction" data-mode="out">${icon('minus')} REGISTRAR CONSUMO</button>`;
+}
+function render() {
+ const low=activeProducts().filter(p=>['low','empty'].includes(E.status(state,p)));
+ $('#navigation').innerHTML=[
+ ['overview','grid','RESUMEN'],['inventory','layers','INVENTARIO'],['movements','move','CONSUMOS / MOVIMIENTOS'],['report','chart','REPORTE MENSUAL']
+ ].map(([k,i,l])=>`<button class="nav-item ${view===k?'active':''}" data-action="nav" data-view="${k}" ${view===k?'aria-current="page"':''}>${icon(i)}${l}${k==='inventory'?`<span class="nav-count">${activeProducts().length}</span>`:''}</button>`).join('');
+ $('#businessName').textContent=state.settings.businessName;
+ $('#businessInitials').textContent=state.settings.businessName.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();
+ $('#todayLabel').textContent=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+ $('#storeState').innerHTML='<span class="dot"></span>'+ (damaged?'Revisar datos guardados':persistent?'Guardado en este navegador':'Modo temporal · sin guardado');
+ const warning = damaged
+ ? `<div class="notice error">${icon('alert')}<div class="spacer">No se pudieron leer los datos guardados. El contenido original se conserva. Recuperá un respaldo para seguir.</div><button class="btn sm" data-action="settings">Recuperar</button></div>`
+ : !persistent ? `<div class="notice warning">${icon('alert')}<div>Este navegador no permite guardar datos. <b>Los cambios duran solo esta sesión.</b> Descargá un respaldo antes de cerrar y abrí el HTML en Chrome o Edge fuera del modo privado.</div></div>`:'';
+ $('#main').innerHTML=warning+({overview:renderOverview,inventory:renderInventory,movements:renderMovements,report:renderReport}[view]())
+ +`<footer class="footer-note"><span>${icon('shield')} Datos en este navegador · Respaldo disponible en Ajustes</span><span>CONTROL DE CONSUMOS / STOCK DE MATERIALES</span></footer>`;
+}
+function navigate(next) {view=next;page=1;$('#sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'auto'});}
+function empty(title,text,button='',i='layers') {
+ return `<div class="empty-state"><div class="empty-illustration">${icon(i)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${button}</div>`;
+}
+function scene() { return `<div class="paper-scene" aria-hidden="true"><div class="orbit"></div><div class="sheet back"></div><div class="sheet"></div><div class="sheet front"><div class="swatch"><span class="sun"></span></div><div class="sheet-line"></div><div class="sheet-line" style="width:65%"></div></div><div class="scene-tick">${icon('check')}</div></div>`; }
+function renderOverview() {
+ const ps=activeProducts(), pending=ps.filter(p=>!p.initialized), low=ps.filter(p=>['low','empty'].includes(E.status(state,p)));
+ const cur=E.today().slice(0,7), monthMoves=state.movements.filter(m=>isActiveMove(m)&&m.date.startsWith(cur)), outs=monthMoves.filter(m=>m.type==='out');
+ const unique=new Set(outs.map(m=>m.productId)).size;
+ let hero='';
+ if(!ps.length) hero=`<section class="hero"><div><span class="upper">TU INVENTARIO EMPIEZA ACÁ</span><h2>Cada hoja cuenta.</h2><p>Sabé qué tenés, registrá lo que usás y reponé tus materiales a tiempo. Empezá con un catálogo pensado para tu negocio.</p><div class="row"><button class="btn primary" data-action="seed">${icon('layers')} CARGAR CATÁLOGO SUGERIDO</button><button class="text-btn" data-action="new-product">AGREGAR NUEVO MATERIAL ${icon('arrow')}</button></div></div>${scene()}</section>`;
+ else if(pending.length) hero=`<section class="hero"><div><span class="upper">PRIMEROS PASOS · ${ps.length-pending.length} DE ${ps.length} MATERIALES LISTOS</span><h2>Vamos a poner todo en orden.</h2><p>Tenés ${pending.length} materiales con stock por cargar. Ingresá tus cantidades reales para empezar a registrar consumos.</p><button class="btn primary" data-action="bulk">CARGAR / DETALLAR STOCK ${icon('arrow')}</button></div>${scene()}</section>`;
+ else hero=`<section class="hero"><div><span class="upper">TU TALLER, BAJO CONTROL</span><h2>Cada trabajo, bien registrado.</h2><p>${low.length?'Hay '+low.length+' materiales que necesitan reposición. Revisá las alertas y mantené tu negocio listo para el próximo pedido.':'Tu inventario está cargado. Registrá los consumos de cada trabajo y encontrá el detalle en tu reporte mensual.'}</p><button class="btn primary" data-action="transaction" data-mode="out">Registrar un consumo ${icon('arrow')}</button></div>${scene()}</section>`;
+ const stat=(title,n,foot,i,w='')=>`<div class="stat ${w}"><div class="stat-top"><span>${title}</span><span class="stat-icon">${icon(i)}</span></div><div class="stat-value num">${num(n)}</div><div class="stat-foot">${foot}</div></div>`;
+ const list=sortedProducts(ps).slice(0,5);
+ const stockRows=list.length?`<div class="inventory-list">${list.map(p=>`<div class="inventory-list-row"><div class="material-icon ${p.category}">${catIcon(p)}</div><div class="material-info"><div class="material-name">${esc(p.name)}</div><div class="muted">${CAT[p.category]}</div></div>${stockMini(p)}${badge(p)}</div>`).join('')}</div>`:empty('Tus materiales, en un solo lugar','Papeles, anillos, tapas y pouches. Cada variante con su propio stock.','', 'paper');
+ const alerts=low.length?`<div class="alert-list">${low.slice(0,5).map(p=>{const b=E.balance(state,p.id);return `<div class="alert-item"><div class="alert-point ${b===0?'red':''}"></div><div class="material-info"><div class="material-name">${esc(p.name)}</div><p>Quedan ${num(b)} ${p.unit} · mínimo ${num(p.minStock)}</p><button class="text-btn" data-action="transaction" data-mode="in" data-id="${p.id}">Reponer material ${icon('arrow')}</button></div></div>`;}).join('')}${low.length>5?'<button class="text-btn" data-action="alerts">Ver todas las alertas →</button>':''}</div>`:empty(ps.some(p=>p.initialized)?'Todo en su lugar':'Por ahora, sin alertas',ps.some(p=>p.initialized)?'Tus materiales cargados están por encima del mínimo que definiste.':'Los avisos se activan cuando cargues el stock inicial y el mínimo de cada material.','', 'check');
+ const recent=[...state.movements].map((m,i)=>({...m,idx:i})).sort((a,b)=>b.date.localeCompare(a.date)||b.idx-a.idx).slice(0,4);
+ const activity=recent.length?recent.map(m=>{const p=product(m.productId);return `<div class="activity-row"><span class="activity-date">${esc(dateText(m.date))}</span><span class="badge ${m.type}">${TYPES[m.type]}</span><div class="material-info"><div class="material-name">${esc(p.name)}</div><div class="muted">${m.cancelledAt?'Anulado · '+esc(m.cancelReason):esc(m.note||'Sin observación')}</div></div><span class="delta ${m.delta<0?'negative':''} ${m.cancelledAt?'cancelled':''}">${signed(m.delta)} ${p.unit}</span></div>`;}).join(''):empty('Tu próximo movimiento aparecerá acá','Las cargas iniciales, reposiciones, consumos y ajustes quedan registrados con su fecha.','', 'move');
+ return pageHead('VISTA GENERAL','CONTROL DE CONSUMOS Y STOCK.','Controlá existencias, egresos por consumo y reposiciones de materiales.',topActions())+hero+
+ `<div class="stats">${stat('Materiales activos',ps.length,(pending.length?pending.length+' con stock por cargar':'Tipos de material en inventario'),'layers')}${stat('Necesitan reposición',low.length,'Agotados o en el mínimo definido','bell','warn')}${stat('Materiales utilizados',unique,'Tipos con consumo este mes','paper')}${stat('Movimientos del mes',monthMoves.length,monthText(cur),'move')}</div><div class="dashboard-grid"><section class="panel"><div class="panel-header"><div><h2>Tu inventario</h2><p class="panel-subtitle">Lo que tenés disponible hoy</p></div><button class="text-btn" data-action="nav" data-view="inventory">Ver todo ${icon('arrow')}</button></div>${stockRows}</section><section class="panel"><div class="panel-header attention-header"><div><h2>Necesitan atención</h2><p class="panel-subtitle">Avisos según tu stock mínimo</p></div><span class="badge low">${low.length}</span></div>${alerts}</section></div><section class="panel activity"><div class="panel-header"><div><h2>Actividad reciente</h2><p class="panel-subtitle">El registro de tu trabajo diario</p></div><button class="text-btn" data-action="nav" data-view="movements">Ver movimientos ${icon('arrow')}</button></div>${activity}</section>`;
+}
+function filteredProducts() {
+ return sortedProducts(state.products.filter(p=>{
+  const st=E.status(state,p);
+  return (stockFilter==='archived'?!p.active:p.active)
+   &&(stockFilter==='low'?['empty','low'].includes(st):stockFilter==='pending'?!p.initialized:true)
+   &&(!category||p.category===category)
+   &&(!search||norm(p.name+' '+CAT[p.category]).includes(norm(search)));
+ }));
+}
+function pager(total) {
+ const pages=Math.max(1,Math.ceil(total/pageSize)); page=Math.min(page,pages);
+ return `<div class="pagination"><span>${total?num((page-1)*pageSize+1)+'–'+num(Math.min(page*pageSize,total)):'0'} de ${num(total)} registros</span><div class="row"><button class="icon-btn" data-action="page" data-step="-1" aria-label="Página anterior" ${page<=1?'disabled':''}>${icon('prev')}</button><span>${page} / ${pages}</span><button class="icon-btn" data-action="page" data-step="1" aria-label="Página siguiente" ${page>=pages?'disabled':''}>${icon('next')}</button></div></div>`;
+}
+function renderInventory() {
+ const list=filteredProducts(), pagination=pager(list.length), rows=list.slice((page-1)*pageSize,page*pageSize), pending=activeProducts().filter(p=>!p.initialized).length;
+ const filterNames={active:'Todos los activos',low:'Por reponer',pending:'Stock por cargar',archived:'Archivados'};
+ const chips=Object.entries(filterNames).map(([k,v])=>`<button class="chip ${stockFilter===k?'selected':''}" data-action="stock-filter" data-filter="${k}">${k==='low'?icon('bell'):''}${v}</button>`).join('');
+ const table=rows.length?`<div class="table-scroll"><table class="inventory-table"><thead><tr><th>Material</th><th>Disponible</th><th>Mínimo</th><th>Estado</th><th style="text-align:right">Acciones</th></tr></thead><tbody>${rows.map(p=>`<tr><td><div class="row"><div class="material-icon ${p.category}">${catIcon(p)}</div><div><div class="material-name">${esc(p.name)}</div><span class="subtle">${CAT[p.category]} · 1 ${p.packLabel} = ${num(p.packSize)} ${p.unit}</span></div></div></td><td class="stock-cell">${p.initialized?num(E.balance(state,p.id)):'—'}<small>${p.unit}</small></td><td class="num">${num(p.minStock)}<span class="subtle">${p.unit}</span></td><td>${badge(p)}</td><td><div class="table-actions">${!p.active?`<button class="btn sm" data-action="reactivate" data-id="${p.id}">Reactivar</button>`:!p.initialized?`<button class="btn sm" data-action="transaction" data-mode="initial" data-id="${p.id}">CARGAR STOCK</button>`:`<button class="icon-btn" title="Registrar consumo de ${esc(p.name)}" aria-label="Registrar consumo de ${esc(p.name)}" data-action="transaction" data-mode="out" data-id="${p.id}">${icon('minus')}</button><button class="icon-btn" title="Reponer ${esc(p.name)}" aria-label="Reponer ${esc(p.name)}" data-action="transaction" data-mode="in" data-id="${p.id}">${icon('plus')}</button>`}<button class="icon-btn" title="Editar ${esc(p.name)}" aria-label="Editar ${esc(p.name)}" data-action="edit-product" data-id="${p.id}">${icon('edit')}</button></div></td></tr>`).join('')}</tbody></table></div>${pagination}`:empty('No hay materiales en esta vista','Probá con otro filtro o agregá un material a tu inventario.',`<button class="btn primary" data-action="new-product">${icon('plus')} AGREGAR NUEVO MATERIAL</button>`);
+ return pageHead('INVENTARIO','Un lugar para cada material.','Controlá cada gramaje, tamaño o variante por separado.',`<button class="btn" data-action="seed">${icon('layers')} CATÁLOGO SUGERIDO</button><button class="btn primary" data-action="new-product">${icon('plus')} AGREGAR NUEVO MATERIAL</button>`)
+ +(pending?`<div class="notice">${icon('layers')}<div class="spacer"><b>${pending} materiales con stock por cargar.</b> Las cantidades y los mínimos sugeridos se pueden personalizar.</div><button class="btn sm" data-action="bulk">CARGAR / DETALLAR STOCK</button></div>`:'')
+ +`<div class="chip-row">${chips}</div><section class="panel"><div class="filters"><div class="search">${icon('search')}<input id="inventorySearch" type="search" value="${esc(search)}" placeholder="Buscar material, gramaje o tamaño…" aria-label="Buscar material"></div><select id="inventoryCategory" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option>${categories(category)}</select><button class="btn" data-action="export-inventory">${icon('download')} CSV</button></div>${table}</section>`;
+}
+function filteredMovements() {
+ return state.movements.map((m,i)=>({...m,idx:i})).filter(m=>{
+  const p=product(m.productId);
+  return m.date.startsWith(month)&&(!moveType||m.type===moveType)&&(!moveProduct||p.id===moveProduct)&&(!search||norm(p.name+' '+m.note+' '+m.cancelReason).includes(norm(search)));
+ }).sort((a,b)=>b.date.localeCompare(a.date)||b.idx-a.idx);
+}
+function monthPicker() {return `<div class="month-control"><button class="icon-btn" data-action="month" data-step="-1" aria-label="Mes anterior">${icon('prev')}</button><input type="month" id="selectedMonth" value="${month}" min="0001-01" max="${E.today().slice(0,7)}" aria-label="Mes del reporte"><button class="icon-btn" data-action="month" data-step="1" aria-label="Mes siguiente" ${month>=E.today().slice(0,7)?'disabled':''}>${icon('next')}</button></div>`;}
+function materialOptions(selected='',list=state.products) {return sortedProducts(list).map(p=>`<option value="${p.id}" ${p.id===selected?'selected':''}>${esc(p.name)}${!p.active?' (archivado)':''}</option>`).join('');}
+function renderMovements() {
+ const list=filteredMovements(), pagination=pager(list.length), rows=list.slice((page-1)*pageSize,page*pageSize);
+ const table=rows.length?`<div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Material</th><th>Tipo</th><th class="table-num">Cantidad</th><th>Trabajo / observación</th><th>Acción</th></tr></thead><tbody>${rows.map(m=>{const p=product(m.productId);return `<tr class="${m.cancelledAt?'cancelled-row':''}"><td style="white-space:nowrap">${dateText(m.date)}</td><td class="wide-cell"><span class="material-name">${esc(p.name)}</span><span class="subtle">${CAT[p.category]}</span></td><td><span class="badge ${m.type}">${TYPES[m.type]}</span>${m.cancelledAt?'<span class="subtle">Anulado</span>':''}</td><td class="table-num"><span class="delta ${m.delta<0?'negative':''} ${m.cancelledAt?'cancelled':''}">${signed(m.delta)}</span><span class="subtle">${p.unit}</span></td><td class="notes-cell">${esc(m.note||'—')}${m.cancelledAt?`<span class="subtle">Anulación: ${esc(m.cancelReason)}</span>`:''}</td><td>${m.type==='initial'?'<span class="subtle">Carga inicial</span>':m.cancelledAt?'<span class="subtle">Anulado</span>':`<button class="text-btn" data-action="cancel-movement" data-id="${m.id}">Anular</button>`}</td></tr>`;}).join('')}</tbody></table></div>${pagination}`:empty('No hay movimientos para estos filtros','Las cargas iniciales, reposiciones y consumos aparecerán en el mes de su fecha de movimiento.','', 'move');
+ return pageHead('HISTORIAL','MOVIMIENTOS DE MATERIALES.','Consultá consumos, reposiciones y ajustes por mes y material.',topActions())+
+ `<section class="panel"><div class="panel-header"><div><h2>${monthText(month).toUpperCase()}</h2><p class="panel-subtitle">${num(list.length)} registros encontrados · las anulaciones se conservan</p></div>${monthPicker()}</div><div class="filters"><div class="search">${icon('search')}<input id="movementSearch" type="search" value="${esc(search)}" placeholder="Buscar material o trabajo…" aria-label="Buscar movimiento"></div><select id="movementType" aria-label="Tipo de movimiento"><option value="">Todos los tipos</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${moveType===k?'selected':''}>${v}</option>`).join('')}</select><select id="movementProduct" aria-label="Filtrar material"><option value="">Todos los materiales</option>${materialOptions(moveProduct)}</select><button class="btn" data-action="export-movements">${icon('download')} CSV</button></div>${table}</section>`;
+}
+function reportRows() {
+ return E.monthSummary(state,month).filter(r=>(!reportCategory||r.product.category===reportCategory)&&state.movements.some(m=>m.productId===r.product.id&&m.type==='initial'&&m.date.slice(0,7)<=month)).sort((a,b)=>a.product.name.localeCompare(b.product.name,'es'));
+}
+function renderReport() {
+ const rows=reportRows(), ids=new Set(rows.map(r=>r.product.id));
+ const moves=state.movements.filter(m=>isActiveMove(m)&&m.date.startsWith(month)&&ids.has(m.productId));
+ const outs=moves.filter(m=>m.type==='out'), used=new Set(outs.map(m=>m.productId)).size, days=new Set(outs.map(m=>m.date)).size;
+ const catCounts=Object.entries(CAT).map(([k,v])=>({k,label:v,count:outs.filter(m=>product(m.productId).category===k).length})).filter(c=>c.count>0).sort((a,b)=>b.count-a.count);
+ const max=Math.max(1,...catCounts.map(c=>c.count));
+ const bars=catCounts.length?catCounts.map(c=>`<div class="bar-row"><span>${esc(c.label)}</span><div class="bar-track"><div class="bar-fill" style="width:${c.count/max*100}%"></div></div><span class="num" style="text-align:right">${num(c.count)}</span></div>`).join(''):'<p class="muted small" style="margin-top:25px">Todavía no se registraron consumos en este mes.</p>';
+ const table=rows.length?`<div class="table-scroll"><table class="report-table"><thead><tr><th>Material / unidad</th><th class="table-num">Apertura</th><th class="table-num">Alta inicial</th><th class="table-num">Reposiciones</th><th class="table-num">Consumos</th><th class="table-num">Ajustes</th><th class="table-num">${month===E.today().slice(0,7)?'Saldo a hoy':'Cierre'}</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="material-name">${esc(r.product.name)}</span><span class="subtle">${esc(r.product.unit)}${r.product.active?'':' · archivado'}</span></td><td class="table-num">${num(r.opening)}</td><td class="table-num">${num(r.initial)}</td><td class="table-num">${num(r.entries)}</td><td class="table-num consumed">${num(r.consumption)}</td><td class="table-num">${signed(r.adjustments)}</td><td class="table-num closing">${num(r.closing)}</td></tr>`).join('')}</tbody></table></div>`:empty('Este mes todavía no tiene inventario','Cargá un stock inicial con su fecha real para empezar a construir el reporte mensual.','', 'chart');
+ return pageHead('REPORTE MENSUAL','Entendé tu consumo.','Revisá cuánto usaste y cómo cambió el stock de cada material.',`<button class="btn" data-action="print">${icon('print')} Imprimir / PDF</button><button class="btn primary" data-action="export-report">${icon('download')} Exportar resumen</button>`)+
+ `<div class="print-only">${esc(state.settings.businessName)} · Reporte de ${monthText(month)} · Generado el ${dateText(E.today())}</div><div class="row between wrap" style="margin-bottom:22px"><div><h2>${monthText(month).toUpperCase()}</h2><span class="context-label">${month===E.today().slice(0,7)?'Mes en curso · acumulado hasta hoy':'Período mensual completo'}</span></div>${monthPicker()}</div><div class="report-summary"><section class="panel"><div class="panel-header"><div><h2>El mes en números</h2><p class="panel-subtitle">Consumos vigentes, sin anulaciones</p></div>${icon('chart')}</div><div class="panel-body" style="padding-top:0"><div class="row" style="align-items:baseline"><span class="big-total num">${num(outs.length)}</span><span class="muted small">registros de consumo</span></div><div class="report-metric"><span>Materiales distintos utilizados</span><b class="num">${used}</b></div><div class="report-metric"><span>Días con consumo registrado</span><b class="num">${days}</b></div><div class="report-metric"><span>Reposiciones registradas</span><b class="num">${moves.filter(m=>m.type==='in').length}</b></div></div></section><section class="panel"><div class="panel-header"><div><h2>Frecuencia por categoría</h2><p class="panel-subtitle">Cantidad de registros de consumo</p></div>${icon('layers')}</div><div class="panel-body" style="padding-top:0">${bars}<div class="report-info">Las cantidades físicas se muestran por material, sin mezclar hojas, anillos, tapas ni pouches.</div></div></section></div><section class="panel"><div class="panel-header"><div><h2>Consumo y saldo por material</h2><p class="panel-subtitle">Apertura + alta inicial + reposiciones − consumos + ajustes = saldo</p></div></div><div class="filters no-print"><select id="reportCategory" aria-label="Categoría del reporte"><option value="">Todas las categorías</option>${categories(reportCategory)}</select><span class="spacer"></span><button class="text-btn" data-action="see-month-movements">Ver lista de movimientos ${icon('arrow')}</button></div>${table}<div class="panel-body" style="padding-top:13px;padding-bottom:13px"><span class="subtle small">Apertura: stock previo al mes. Alta inicial: primera carga realizada durante el mes. Los movimientos anulados no suman. El historial refleja las correcciones vigentes.</span></div></section>`;
+}
+
+function productDialog(id=null) {
+ const p=id?product(id):{name:'',category:'fotografico',unit:'hojas',packLabel:'paquete',packSize:20,minStock:10};
+ const isEdit=!!id;
+ const body=`<div class="form-grid"><div class="field full"><label for="pName">Nombre del material *</label><input id="pName" name="name" required maxlength="120" value="${esc(p.name)}" placeholder="Ej.: Fotográfico A4 · 180 g/m²"><small>Usá un material distinto para cada gramaje, tamaño, espesor o color.</small></div><div class="field"><label for="pCategory">Categoría</label><select id="pCategory">${categories(p.category)}</select></div><div class="field"><label for="pUnit">Unidad de control</label><select id="pUnit" ${p.initialized?'disabled':''}><option value="hojas" ${p.unit==='hojas'?'selected':''}>Hojas</option><option value="unidades" ${p.unit==='unidades'?'selected':''}>Unidades</option></select><small>Tapas, anillos y pouches se cuentan individualmente.</small></div><div class="field"><label for="pPackLabel">Presentación para ingresar stock</label><select id="pPackLabel">${['paquete','resma','caja'].map(k=>`<option value="${k}" ${p.packLabel===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div><div class="field"><label for="pPackSize">Cantidad por presentación *</label><input id="pPackSize" type="number" required min="1" step="1" value="${p.packSize}"><small>Ejemplo: una resma puede contener 500 hojas. Verificá tu envase.</small></div><div class="field full"><label for="pMin">Avisarme cuando queden… *</label><input id="pMin" type="number" required min="0" step="1" value="${p.minStock}"><small id="pMinHint">El aviso se activa al llegar a esta cantidad o menos, en ${p.unit}.</small></div>${!isEdit?`<div class="full field-section"><h3>Stock inicial <span class="muted" style="font-weight:400">(opcional por ahora)</span></h3><div class="form-grid"><div class="field"><label for="pInitial">Cantidad real disponible</label><input id="pInitial" type="number" min="0" step="1" placeholder="Dejar vacío si aún no lo contaste"><small id="pInitialHint">En ${p.unit}, no en paquetes.</small></div><div class="field"><label for="pInitialDate">Fecha del stock inicial</label><input id="pInitialDate" type="date" min="0001-01-01" max="${E.today()}" value="${E.today()}"></div></div></div>`:`<div class="full field-section"><p class="muted small">${p.initialized?'Para corregir la cantidad disponible, registrá un ajuste por conteo físico. El stock se calcula a partir de los movimientos.':'Todavía no cargaste el stock inicial de este material.'}</p><div class="row wrap">${p.active&&p.initialized?`<button type="button" class="btn sm" data-action="transaction" data-mode="adjust" data-id="${p.id}">${icon('edit')} Ajustar stock</button>`:''}${p.active?`<button type="button" class="btn sm ghost" data-action="archive" data-id="${p.id}">${icon('archive')} Archivar material</button>`:''}</div></div>`}</div>`;
+ openModal(isEdit?'EDITAR MATERIAL':'AGREGAR NUEVO MATERIAL',isEdit?'Actualizá su descripción, presentación y mínimo.':'Definí una variante y la forma en que la vas a contar.',body,cancelBtn()+`<button class="btn primary" type="submit">${icon('check')} GUARDAR MATERIAL</button>`,false,'productForm');
+ $('#pUnit',modal).addEventListener('change',()=>{$('#pMinHint',modal).textContent='El aviso se activa al llegar a esta cantidad o menos, en '+$('#pUnit',modal).value+'.';const hint=$('#pInitialHint',modal);if(hint)hint.textContent='En '+$('#pUnit',modal).value+', no en paquetes.';});
+ $('#productForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  try {
+   const fields={name:$('#pName',modal).value.trim(),category:$('#pCategory',modal).value,unit:$('#pUnit',modal).value,packLabel:$('#pPackLabel',modal).value,packSize:Number($('#pPackSize',modal).value),minStock:Number($('#pMin',modal).value)};
+   let next;
+   if(isEdit) next=E.updateProduct(state,id,fields);
+   else {const val=$('#pInitial',modal).value;next=E.createProduct(state,fields,val===''?null:{quantity:Number(val),date:$('#pInitialDate',modal).value});}
+   commit(next);closeModal();saved(isEdit?'Material actualizado.':'Material agregado al inventario.');
+  } catch(err) {errorInForm(err);}
+ });
+}
+function transactionDialog(mode='out',id=null) {
+ let list=sortedProducts(activeProducts().filter(p=>mode==='initial'?!p.initialized:p.initialized));
+ if(!list.length) {
+  openModal(mode==='initial'?'Stock inicial':'Prepará tu inventario','Para registrar movimientos necesitás cargar al menos un material.',
+  empty('Primero, cargá tu stock',activeProducts().length?'Los materiales están creados. Ahora ingresá sus cantidades reales.':'Agregá tus materiales o usá el catálogo sugerido para empezar.'),
+  `<button class="btn" data-action="close">Cerrar</button><button class="btn primary" data-action="${activeProducts().length?'bulk':'seed'}">${activeProducts().length?'CARGAR / DETALLAR STOCK':'CARGAR CATÁLOGO SUGERIDO'}</button>`);
+  return;
+ }
+ if(!list.some(p=>p.id===id))id=list[0].id;
+ const initial=mode==='initial',adjust=mode==='adjust';
+ const titles={out:['Registrar consumo','Descontá los materiales usados en un trabajo.'],in:['Reponer stock','Sumá los materiales que ingresaron al negocio.'],initial:['Cargar stock inicial','Contá lo que tenés disponible antes de empezar.'],adjust:['Ajustar stock','Ingresá la cantidad física que contaste hoy.']};
+ const p=product(id);
+ const body=`${!initial&&!adjust?`<div class="mode-tabs"><button type="button" data-action="transaction" data-mode="out" data-id="${id}" class="${mode==='out'?'active':''}">${icon('minus')} Consumo</button><button type="button" data-action="transaction" data-mode="in" data-id="${id}" class="${mode==='in'?'active':''}">${icon('plus')} Reposición</button></div>`:''}<div class="form-grid"><div class="field full"><label for="tProduct">Material *</label><select id="tProduct">${materialOptions(id,list)}</select></div><div class="field"><label for="tQty">${adjust?'Stock físico contado *':'Cantidad *'}</label><input type="number" id="tQty" required min="${initial||adjust?'0':'1'}" step="1" placeholder="0" inputmode="numeric"></div><div class="field"><label for="tUnit">Ingresar cantidad en</label><select id="tUnit"></select></div><div class="field full"><div class="preview-box" id="tPreview"></div><small id="tConversion" class="field-hint"></small></div><div class="field"><label for="tDate">Fecha del movimiento *</label><input id="tDate" type="date" required min="0001-01-01" max="${E.today()}" value="${E.today()}" ${adjust?'readonly':''}><small>${adjust?'Los conteos físicos se registran hoy.':'Se usa para el historial y el reporte mensual.'}</small></div><div class="field"><label for="tMin">Stock mínimo de aviso</label><input id="tMin" type="number" min="0" step="1" required value="${p.minStock}"><small>En la unidad de control: <span id="tBaseUnit">${p.unit}</span>.</small></div>${!initial?`<div class="field full"><label for="tNote">${adjust?'Motivo del ajuste *':'Trabajo u observación (opcional)'}</label><textarea id="tNote" maxlength="220" ${adjust?'required':''} placeholder="${adjust?'Ej.: Recuento físico: faltan dos tapas.':'Ej.: Pedido de 15 fotografías / cliente / merma…'}"></textarea></div>`:'<div class="full"><p class="muted small">Si hoy tenés cero, ingresá 0. El material quedará cargado y aparecerá como agotado.</p></div>'}</div>`;
+ const foot=cancelBtn()+(!initial&&!adjust?'<button type="submit" class="btn" name="another" value="yes">Guardar y otro</button>':'')+`<button type="submit" class="btn primary">${icon('check')} ${initial?'Cargar stock':adjust?'Guardar ajuste':mode==='out'?'Registrar consumo':'Guardar reposición'}</button>`;
+ openModal(...titles[mode],body,foot,false,'transactionForm');
+ function unitOptions(reset=true) {
+  const p=product($('#tProduct',modal).value);
+  $('#tUnit',modal).innerHTML=`<option value="1">${p.unit==='hojas'?'Hojas':'Unidades'}</option>${p.packSize>1&&!adjust?`<option value="${p.packSize}">${packPlural(p.packLabel)} (${num(p.packSize)} ${p.unit})</option>`:''}`;
+  if(reset){$('#tMin',modal).value=p.minStock;$('#tQty',modal).value='';}
+  $('#tBaseUnit',modal).textContent=p.unit;
+  $$('.mode-tabs [data-mode]',modal).forEach(btn=>{btn.dataset.id=p.id;});
+  const first=state.movements.find(m=>m.productId===p.id&&m.type==='initial');
+  const counted=state.movements.filter(m=>m.productId===p.id&&m.type==='adjust'&&!m.cancelledAt).map(m=>m.date).sort().at(-1);
+  $('#tDate',modal).min=counted||(first?first.date:'0001-01-01');
+  updatePreview();
+ }
+ function updatePreview() {
+  const p=product($('#tProduct',modal).value), before=E.balance(state,p.id);
+  const quantity=Number($('#tQty',modal).value)*Number($('#tUnit',modal).value);
+  const after=initial||adjust?quantity:before+(mode==='out'?-quantity:quantity);
+  const valid=$('#tQty',modal).value!==''&&Number.isSafeInteger(quantity)&&quantity>=0;
+  const alert=valid&&after<0;
+  $('#tPreview',modal).classList.toggle('bad',alert);
+  $('#tPreview',modal).innerHTML=`<div><div class="label">${initial?'STOCK SIN CARGAR':'STOCK ACTUAL'}</div><div class="value num">${initial?'—':num(before)} <span class="small muted">${p.unit}</span></div></div><span class="arrow">${icon('arrow')}</span><div style="text-align:right"><div class="label">${alert?'STOCK INSUFICIENTE':'DESPUÉS DE GUARDAR'}</div><div class="value num">${valid?num(after):'—'} <span class="small muted">${p.unit}</span></div></div>`;
+  $('#tConversion',modal).textContent=valid?(Number($('#tUnit',modal).value)>1?num(Number($('#tQty',modal).value))+' '+packPlural(p.packLabel)+' × '+num(p.packSize)+' = ':'')+num(quantity)+' '+p.unit+(adjust?' contadas físicamente.':' en este movimiento.'):'La conversión se muestra antes de guardar.';
+ }
+ $('#tProduct',modal).addEventListener('change',()=>unitOptions());
+ $('#tUnit',modal).addEventListener('change',updatePreview);
+ $('#tQty',modal).addEventListener('input',updatePreview);
+ unitOptions();
+ $('#transactionForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  try {
+   const id=$('#tProduct',modal).value,p=product(id),quantity=Number($('#tQty',modal).value)*Number($('#tUnit',modal).value),minimum=Number($('#tMin',modal).value);
+   let next=state;
+   if(minimum!==p.minStock)next=E.updateProduct(next,id,{minStock:minimum});
+   if(initial)next=E.initialize(next,id,quantity,$('#tDate',modal).value);
+   else{
+    let note=$('#tNote',modal).value.trim();
+    if(adjust&&!note)throw new Error('Ingresá un motivo para el ajuste de stock.');
+    if(Number($('#tUnit',modal).value)>1)note+=(note?' · ':'')+num(Number($('#tQty',modal).value))+' '+packPlural(p.packLabel)+' × '+num(p.packSize)+' '+p.unit;
+    if(note.length>300)throw new Error('Acortá la observación para incluir la conversión del paquete.');
+    next=E.transact(next,{productId:id,type:mode,quantity,date:$('#tDate',modal).value,note});
+   }
+   const again=event.submitter?.name==='another';
+   commit(next);closeModal();saved(initial?'Stock inicial cargado.':mode==='out'?'Consumo registrado. Stock actualizado.':mode==='in'?'Reposición guardada.':'Stock ajustado y movimiento registrado.');
+   if(mode==='out'&&['empty','low'].includes(E.status(state,product(id))))notify(product(id).name+': quedan '+num(E.balance(state,id))+' '+p.unit+'. Revisá la reposición.');
+   if(again)transactionDialog(mode,id);
+  } catch(err){errorInForm(err);}
+ });
+}
+function bulkDialog() {
+ const pending=sortedProducts(activeProducts().filter(p=>!p.initialized));
+ if(!pending.length){closeModal();notify('Todos tus materiales activos ya tienen stock inicial.');return;}
+ const body=`<div class="bulk-new-material"><div><b>¿NO ESTÁ EL PRODUCTO QUE NECESITÁS?</b><div class="small muted">Creá un material nuevo indicando nombre, categoría, presentación, cantidad por paquete y stock mínimo.</div></div><button type="button" class="btn primary" data-action="new-product">${icon('plus')} AGREGAR NUEVO MATERIAL</button></div><p class="muted small">Detallá el stock real de cada producto. <b>Dejá vacío lo que todavía no revisaste.</b> Ingresar 0 confirma que está agotado. Podés cargar unidades sueltas o presentaciones completas según cada producto.</p><div class="field" style="max-width:240px;margin-bottom:20px"><label for="bulkDate">FECHA DE LA CARGA DE STOCK *</label><input type="date" id="bulkDate" required min="0001-01-01" max="${E.today()}" value="${E.today()}"></div><div class="table-scroll"><table class="bulk-table"><thead><tr><th>PRODUCTO / DETALLE</th><th>CATEGORÍA</th><th>CANTIDAD</th><th>INGRESADA EN</th><th>STOCK MÍNIMO</th></tr></thead><tbody>${pending.map(p=>`<tr data-bulk-id="${p.id}"><td class="bulk-name"><strong>${esc(p.name)}</strong><span class="bulk-detail">Presentación: ${esc(p.packLabel)} · ${num(p.packSize)} ${esc(p.unit)} por ${esc(p.packLabel)}</span></td><td><span class="badge pending">${esc(CAT[p.category])}</span></td><td><input data-field="qty" type="number" min="0" step="1" aria-label="Stock inicial de ${esc(p.name)}" placeholder="Cantidad"></td><td><select data-field="unit" aria-label="Unidad para ${esc(p.name)}"><option value="1">${p.unit}</option>${p.packSize>1?`<option value="${p.packSize}">${packPlural(p.packLabel)} de ${p.packSize}</option>`:''}</select></td><td><input data-field="minimum" type="number" min="0" step="1" value="${p.minStock}" required aria-label="Mínimo para ${esc(p.name)}"></td></tr>`).join('')}</tbody></table></div><p class="field-hint" id="bulkTotal">Ningún producto tiene cantidad completada todavía.</p>`;
+ openModal('CARGAR / DETALLAR STOCK','Detallá productos, presentaciones y cantidades disponibles.',body,cancelBtn()+`<button type="submit" class="btn primary">${icon('check')} GUARDAR STOCK</button>`,true,'bulkForm');
+ $('#bulkForm').addEventListener('input',()=>{
+  let total=0;$$('[data-bulk-id]',modal).forEach(tr=>{if($('[data-field=qty]',tr).value!=='')total++;});
+  $('#bulkTotal').textContent=total+' productos con cantidad completada.';
+ });
+ $('#bulkForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  try {
+   let next=state,count=0,changedMinimum=0;
+   for(const tr of $$('[data-bulk-id]',modal)) {
+    const input=$('[data-field=qty]',tr);
+    const id=tr.dataset.bulkId,p=product(id),minimum=Number($('[data-field=minimum]',tr).value);
+    if(minimum!==p.minStock){next=E.updateProduct(next,id,{minStock:minimum});changedMinimum++;}
+    if(input.value==='')continue;
+    next=E.initialize(next,id,Number(input.value)*Number($('[data-field=unit]',tr).value),$('#bulkDate',modal).value);count++;
+   }
+   if(!count&&!changedMinimum)throw new Error('Ingresá al menos una cantidad o modificá un mínimo. Podés dejar los otros materiales para después.');
+   commit(next);closeModal();saved((count?'Stock inicial cargado para '+count+' materiales. ':'')+(changedMinimum?'Mínimos actualizados: '+changedMinimum+'.':''));
+  }catch(err){errorInForm(err);}
+ });
+}
+function cancelMovementDialog(id) {
+ const m=state.movements.find(m=>m.id===id),p=product(m.productId);
+ openModal('Anular movimiento','Corregí un registro sin borrar su historial.',
+ `<div class="import-info"><b>${esc(p.name)}</b><p class="small muted" style="margin:7px 0 0">${TYPES[m.type]} · ${signed(m.delta)} ${p.unit} · ${dateText(m.date)}</p></div><p class="muted small">Este movimiento dejará de modificar el stock y de sumar en los reportes. Si al anularlo algún saldo queda negativo, la operación se bloqueará.</p><div class="field"><label for="cancelReason">Motivo de la anulación *</label><textarea id="cancelReason" required maxlength="300" placeholder="Ej.: Cantidad cargada dos veces."></textarea></div>`,
+ cancelBtn()+'<button class="btn danger" type="submit">Anular movimiento</button>',false,'cancelForm');
+ $('#cancelForm').addEventListener('submit',event=>{event.preventDefault();try{commit(E.cancel(state,id,$('#cancelReason',modal).value.trim()));closeModal();saved('Movimiento anulado. El saldo y el reporte se actualizaron.');}catch(err){errorInForm(err);}});
+}
+function archiveDialog(id) {
+ const p=product(id);
+ if(p.initialized&&E.balance(state,id)!==0){notify('Para archivar este material, su stock debe quedar en cero.',true);return;}
+ openModal('Archivar material','Podrás reactivarlo desde el filtro Archivados.',`<p>Se archivará <b>${esc(p.name)}</b>.</p><p class="muted small">Su historial se conserva y seguirá figurando en los meses en que tuvo movimientos.</p>`,cancelBtn()+`<button class="btn primary" data-action="confirm-archive" data-id="${id}">Archivar material</button>`);
+}
+function seed() {
+ const before=state.products.length;commit(E.suggestCatalog(state));closeModal();search='';category='';stockFilter='active';navigate('inventory');
+ saved((state.products.length-before)+' materiales sugeridos agregados. Cargá el stock real y revisá gramajes, tamaños, presentaciones y mínimos.');
+}
+function download(data,type,name) {
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function csvCell(value) {
+ if(typeof value==='number')return String(value);
+ let s=String(value??'');
+ if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function csv(rows,name) {download('\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8',name);}
+function exportInventory() {
+ const rows=filteredProducts().map(p=>[p.name,CAT[p.category],p.unit,p.initialized?E.balance(state,p.id):'',p.minStock,STATUS[p.active?E.status(state,p):'archived'],p.packLabel,p.packSize]);
+ if(!rows.length){notify('No hay materiales en esta vista para exportar.',true);return;}
+ csv([['Material','Categoría','Unidad','Stock disponible','Mínimo','Estado','Presentación','Cantidad por presentación'],...rows],'inventario-'+E.today()+'.csv');notify('CSV generado con los materiales de esta vista.');
+}
+function exportMovements() {
+ const rows=filteredMovements().map(m=>{const p=product(m.productId);return [m.date,p.name,CAT[p.category],TYPES[m.type],m.delta,p.unit,m.note,m.cancelledAt?'Anulado':'Vigente',m.cancelReason,m.cancelledAt||'',m.createdAt];});
+ if(!rows.length){notify('No hay movimientos para exportar con estos filtros.',true);return;}
+ csv([['Fecha','Material','Categoría','Tipo','Cantidad con signo','Unidad','Observación','Estado','Motivo de anulación','Fecha de anulación','Registrado en'],...rows],'movimientos-'+month+'.csv');notify('CSV generado con todos los movimientos que coinciden con los filtros.');
+}
+function exportReport() {
+ const rows=reportRows();
+ if(!rows.length){notify('Este período no tiene materiales cargados para exportar.',true);return;}
+ csv([['Negocio','Mes','Material','Categoría','Unidad','Apertura','Alta inicial','Reposiciones','Consumos','Ajustes','Cierre o saldo a hoy'],...rows.map(r=>[state.settings.businessName,month,r.product.name,CAT[r.product.category],r.product.unit,r.opening,r.initial,r.entries,r.consumption,r.adjustments,r.closing])],'consumo-mensual-'+month+'.csv');
+ notify('Resumen mensual generado para abrir en Excel.');
+}
+function exportBackup() {
+ E.validate(state);
+ const stamp=new Date(), time=[stamp.getHours(),stamp.getMinutes(),stamp.getSeconds()].map(n=>String(n).padStart(2,'0')).join('');
+ download(JSON.stringify(state,null,2),'application/json','papel-stock-respaldo-'+E.today()+'-'+time+'.json');
+ try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(err){}
+ notify('Respaldo generado. Comprobá que el archivo JSON se guardó en tus descargas.');
+}
+function settingsDialog() {
+ let last='Aún no se solicitó una descarga.';
+ try{const value=localStorage.getItem(BACKUP_KEY);if(value&&Number.isFinite(Date.parse(value)))last='Última descarga solicitada: '+new Date(value).toLocaleString('es-AR');}catch(err){}
+ const body=`<div class="field"><label for="sBusiness">Nombre de tu negocio</label><input id="sBusiness" required maxlength="80" value="${esc(state.settings.businessName)}"></div><div class="settings-section"><h3>Tu copia de seguridad</h3><p>Los datos quedan en <b>este navegador y dispositivo</b>. El HTML no contiene tus registros. Para llevarlos a otra computadora, exportá un respaldo e importalo allí.</p><div class="row wrap"><button type="button" class="btn primary" data-action="export-backup">${icon('download')} Exportar respaldo</button><button type="button" class="btn" data-action="import-backup">${icon('upload')} Importar respaldo</button></div><small class="muted" style="display:block;margin-top:10px">${esc(last)}</small>${damaged?'<p class="form-error" style="margin-top:14px">Hay datos guardados que no se pudieron interpretar. Podés descargar el contenido original antes de restaurar.</p><button type="button" class="btn" data-action="export-damaged">Descargar datos originales</button>':''}</div><div class="settings-section"><h3>Para usarla todos los días</h3><p>Abrí siempre el mismo archivo HTML con el mismo navegador. Si borrás los datos del navegador, cambiás de dispositivo o usás modo privado, necesitás tu respaldo para recuperar el inventario.</p><p>Los avisos de stock se muestran dentro de la app. Esta versión funciona sin conexión y no envía mensajes ni sincroniza datos entre dispositivos.</p><p class="small">Un respaldo importado reemplaza el inventario de este navegador; no combina bases de datos.</p></div>`;
+ openModal('Respaldo y ajustes','Cuidá tus registros y personalizá tu espacio.',body,cancelBtn()+`<button type="submit" class="btn primary">${icon('check')} Guardar nombre</button>`,false,'settingsForm');
+ $('#settingsForm').addEventListener('submit',event=>{event.preventDefault();try{const next=JSON.parse(JSON.stringify(state));next.settings.businessName=$('#sBusiness',modal).value.trim();next.revision++;next.updatedAt=new Date().toISOString();commit(next);closeModal();saved('Nombre del negocio actualizado.');}catch(err){errorInForm(err);}});
+}
+async function readImport(file) {
+ try {
+  if(!file)return;
+  if(file.size>20*1024*1024)throw new Error('El respaldo supera 20 MB. Seleccioná un archivo JSON de esta app más pequeño.');
+  const candidate=JSON.parse(await file.text());E.validate(candidate);
+  openModal('Revisar respaldo','Antes de restaurar, comprobá que sea el inventario correcto.',
+  `<div class="import-info"><b>${esc(candidate.settings.businessName)}</b><p class="small muted" style="margin:9px 0 0">${candidate.products.length} materiales · ${candidate.movements.length} movimientos</p><p class="small muted" style="margin:5px 0 0">Última modificación: ${esc(new Date(candidate.updatedAt).toLocaleString('es-AR'))}</p></div><p class="muted small"><b>Se reemplazarán los datos actuales de este navegador.</b> No se mezclarán con los del archivo. Descargá primero una copia actual si la necesitás.</p><button type="button" class="btn sm" data-action="export-backup">${icon('download')} Descargar respaldo actual</button>${damaged?'<button type="button" class="btn sm" data-action="export-damaged">Descargar originales</button>':''}<label class="checkbox-line" style="margin-top:22px"><input type="checkbox" id="restoreConfirm" required><span>Quiero reemplazar el inventario actual con este respaldo.</span></label>`,
+  cancelBtn()+'<button type="submit" class="btn primary">Restaurar respaldo</button>',false,'restoreForm');
+  importCandidate=candidate;
+  const snapshotRaw=rawSeen;
+  $('#restoreForm').addEventListener('submit',event=>{
+   event.preventDefault();
+   try{
+    if(!$('#restoreConfirm',modal).checked)throw new Error('Confirmá el reemplazo de los datos.');
+    E.validate(importCandidate);
+    const serialized=JSON.stringify(importCandidate);
+    if(persistent){
+     if(localStorage.getItem(KEY)!==snapshotRaw)throw new Error('Los datos cambiaron en otra pestaña mientras revisabas el respaldo. Cerrá este diálogo y volvé a importar.');
+     try{localStorage.setItem(KEY,serialized);}catch(err){throw new Error('No se pudo guardar el respaldo en este navegador. El inventario anterior no se modificó.');}
+     rawSeen=serialized;
+    }
+    state=importCandidate;damaged=null;closeModal();search='';category='';stockFilter='active';moveProduct='';moveType='';reportCategory='';month=E.today().slice(0,7);navigate('overview');saved('Respaldo restaurado. Inventario y movimientos recuperados.');
+   }catch(err){errorInForm(err);}
+  });
+ }catch(err){notify('No se pudo importar: '+(err instanceof SyntaxError?'el archivo no es un JSON válido.':err.message),true);}
+}
+function helpDialog() {
+ const items=[
+ ['1. Prepará tu inventario','Usá “Cargar catálogo sugerido” o “Nuevo material”. Cada gramaje, medida, espesor y color debe tener su propio artículo. Los ejemplos se pueden editar y archivar; las cantidades reales las cargás vos.'],
+ ['2. Cargá el stock inicial','Desde Inventario, elegí “Cargar stock inicial”. Completá solamente lo que ya contaste. Una celda vacía significa “Stock por cargar”; un 0 confirma que el material está agotado. La fecha marca desde cuándo se controla ese material.'],
+ ['3. Registrá lo que usás','Elegí “Registrar consumo”, seleccioná el material y la cantidad. El saldo se descuenta al guardar. Podés registrar el nombre del trabajo o indicar que fue una merma. “Guardar y otro” agiliza la carga de varios materiales.'],
+ ['4. Reponé y configurá los avisos','“Reponer stock” suma un ingreso. En el material definí el stock mínimo: se avisa al llegar a esa cantidad o menos. El cero siempre aparece como agotado. Las alertas se ven en Resumen y en el filtro “Por reponer”.'],
+ ['¿Cómo se cuentan resmas, tapas y pouches?','El papel se controla por hojas. Una resma configurada con 500 hojas suma 500; si usás 35, quedan 465. Cambiá la cantidad por presentación según tu envase. Una tapa es una unidad; tapa y contratapa consumen dos si son el mismo artículo. Un pouch se cuenta como una funda completa.'],
+ ['¿Cómo corrijo un error?','En Movimientos, “Anular” conserva el registro pero lo excluye del saldo y los reportes. Si la anulación generaría un saldo negativo o afectaría un conteo físico posterior, se bloquea. Para corregir el stock inicial o un conteo, abrí “Editar material” → “Ajustar stock” e ingresá la cantidad física de hoy. Un ajuste no se clasifica como consumo. Después de un conteo físico, los movimientos anteriores quedan protegidos para conservar ese saldo confirmado.'],
+ ['¿Cómo consulto un mes?','En Reporte mensual elegí el mes. Verás apertura, alta inicial, reposiciones, consumos, ajustes y cierre. El mes actual muestra el acumulado a hoy. “Ver lista de movimientos” abre los registros del período. Podés exportar CSV para Excel o usar Imprimir / PDF.'],
+ ['¿Dónde se guardan mis datos?','En el navegador y dispositivo donde usás este HTML. No se guardan dentro del archivo HTML ni se sincronizan entre computadoras. Exportá un respaldo JSON con frecuencia y antes de borrar datos del navegador. En otra computadora, abrí el HTML e importá ese respaldo. Los CSV sirven para consultar, no para restaurar.']
+ ];
+ openModal('Una guía para empezar','Pocos pasos. Un inventario que podés seguir.',
+ items.map(([title,text],i)=>`<details class="help-item" ${i===0?'open':''}><summary>${esc(title)}</summary><p>${esc(text)}</p></details>`).join(''),
+ '<button class="btn primary" data-action="close">Entendido</button>',true);
+}
+document.addEventListener('click',event=>{
+ const btn=event.target.closest('[data-action]');if(!btn||btn.disabled)return;
+ const a=btn.dataset.action,id=btn.dataset.id;
+ try{
+  if(a==='nav'){search='';navigate(btn.dataset.view);}
+  else if(a==='menu')$('#sidebar').classList.toggle('open');
+  else if(a==='close')closeModal();
+  else if(a==='new-product')productDialog();
+  else if(a==='edit-product')productDialog(id);
+  else if(a==='transaction')transactionDialog(btn.dataset.mode,id);
+  else if(a==='bulk')bulkDialog();
+  else if(a==='seed')seed();
+  else if(a==='settings'){$('#sidebar').classList.remove('open');settingsDialog();}
+  else if(a==='help'){$('#sidebar').classList.remove('open');helpDialog();}
+  else if(a==='alerts'){search='';category='';stockFilter='low';navigate('inventory');}
+  else if(a==='stock-filter'){stockFilter=btn.dataset.filter;page=1;render();}
+  else if(a==='page'){page=Math.max(1,page+Number(btn.dataset.step));render();}
+  else if(a==='month'){
+   const [y,m]=month.split('-').map(Number);let ny=y,nm=m+Number(btn.dataset.step);
+   if(nm<1){nm=12;ny--;}if(nm>12){nm=1;ny++;}
+   const candidate=String(ny).padStart(4,'0')+'-'+String(nm).padStart(2,'0');
+   if(goodMonth(candidate)&&candidate<=E.today().slice(0,7)){month=candidate;page=1;render();}
+  }
+  else if(a==='see-month-movements'){search='';moveType='';moveProduct='';navigate('movements');}
+  else if(a==='cancel-movement')cancelMovementDialog(id);
+  else if(a==='archive')archiveDialog(id);
+  else if(a==='confirm-archive'){commit(E.archiveProduct(state,id));closeModal();saved('Material archivado. Su historial se conserva.');}
+  else if(a==='reactivate'){commit(E.archiveProduct(state,id,true));saved('Material reactivado.');}
+  else if(a==='export-inventory')exportInventory();
+  else if(a==='export-movements')exportMovements();
+  else if(a==='export-report')exportReport();
+  else if(a==='print')window.print();
+  else if(a==='export-backup')exportBackup();
+  else if(a==='import-backup'){$('#importFile').value='';$('#importFile').click();}
+  else if(a==='export-damaged'&&damaged)download(damaged,'application/json','papel-stock-datos-originales-'+E.today()+'.json');
+ }catch(err){notify(err.message||String(err),true);}
+});
+document.addEventListener('change',event=>{
+ const e=event.target;
+ if(e.id==='inventoryCategory'){category=e.value;page=1;render();}
+ if(e.id==='movementType'){moveType=e.value;page=1;render();}
+ if(e.id==='movementProduct'){moveProduct=e.value;page=1;render();}
+ if(e.id==='reportCategory'){reportCategory=e.value;render();}
+ if(e.id==='selectedMonth'){
+  if(!goodMonth(e.value)||e.value>E.today().slice(0,7)){notify('Seleccioná un mes válido, hasta el mes actual.',true);e.value=month;return;}
+  month=e.value;page=1;render();
+ }
+ if(e.id==='importFile')readImport(e.files[0]);
+});
+document.addEventListener('input',event=>{
+ const e=event.target;
+ if(['inventorySearch','movementSearch'].includes(e.id)) {
+  const start=e.selectionStart,end=e.selectionEnd;search=e.value;page=1;
+  render();const input=$('#'+e.id);input.focus();if(start!==null)input.setSelectionRange(start,end);
+ }
+});
+modal.addEventListener('cancel',()=>{importCandidate=null;});
+document.addEventListener('click',event=>{
+ if(window.innerWidth<=680&&$('#sidebar').classList.contains('open')&&!event.target.closest('#sidebar')&&!event.target.closest('[data-action=menu]'))$('#sidebar').classList.remove('open');
+});
+window.addEventListener('storage',event=>{
+ if(event.key!==KEY||event.newValue===rawSeen)return;
+ if(event.newValue===null){notify('Se borraron los datos desde otra pestaña. Tu vista se conserva: descargá un respaldo antes de recargar.',true);return;}
+ try{const fresh=JSON.parse(event.newValue);E.validate(fresh);state=fresh;rawSeen=event.newValue;damaged=null;render();if(modal.open)closeModal();notify('Inventario actualizado desde otra pestaña.');}
+ catch(err){damaged=event.newValue;rawSeen=event.newValue;render();notify('La otra pestaña guardó datos incompatibles. Revisá un respaldo antes de continuar.',true);}
+});
+boot();
+})();
+
+</script>
+</body>
+</html>
